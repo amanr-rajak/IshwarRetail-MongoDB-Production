@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏪 Sachdeva ERP + POS + E-commerce System
 
-## Getting Started
+A comprehensive retail management system built with Next.js 14, featuring enterprise-grade ERP capabilities, offline-first POS system, and integrated e-commerce store.
 
-First, run the development server:
+## 🌟 Features
+
+- **🏢 Complete ERP System** - Full business management capabilities
+- **🛒 Offline-First POS** - Works without internet connection
+- **🌐 E-commerce Integration** - Online store with real-time inventory
+- **👥 Multi-Store Management** - Support for multiple locations and franchises
+- **💳 Flexible Payments** - Multiple gateways and payment methods
+- **📊 Real-Time Inventory** - Live stock tracking across all channels
+- **🔐 Role-Based Security** - Granular permissions and access control
+- **📱 Mobile Responsive** - Works on all devices
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- **Backend**: Next.js API Routes + Prisma ORM
+- **Database**: PostgreSQL
+- **Authentication**: NextAuth.js with RBAC
+- **State Management**: Zustand
+- **Offline Storage**: IndexedDB
+- **Payments**: Multi-gateway support (Stripe, Razorpay, etc.)
+
+## 🚀 Quick Start
+
+1. **Setup Database**
+   ```bash
+   # Update DATABASE_URL in .env.local
+   npm run db:push
+   npm run db:seed
+   ```
+
+2. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
+
+3. **Access the System**
+   - Open [http://localhost:3000](http://localhost:3000)
+   - Admin login: `admin@sachdeva.com` / `admin123`
+
+## 📋 Available Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run start        # Start production server
+npm run db:generate  # Generate Prisma client
+npm run db:push      # Push schema changes to database
+npm run db:seed      # Seed database with initial data
+npm run db:studio    # Open Prisma Studio
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🎯 Core Modules
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Master Data Management** - Items, categories, customers, vendors
+- **Inventory Management** - Multi-store stock tracking
+- **Purchase Management** - PO → GRN → Stock updates
+- **Sales Management** - Multi-channel order processing
+- **POS System** - Fast, offline-capable point of sale
+- **E-commerce Store** - Customer-facing online store
+- **CRM & Loyalty** - Customer relationship management
+- **Reports & Analytics** - Business intelligence
+- **Multi-Store & Franchise** - Enterprise scaling
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🔧 Configuration
 
-## Learn More
+1. **Environment Variables** - Update `.env.local` with your settings
+2. **Database Setup** - Configure PostgreSQL connection
+3. **Payment Gateways** - Add API keys for payment providers
+4. **Hardware Integration** - Configure POS hardware devices
 
-To learn more about Next.js, take a look at the following resources:
+## 📚 Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Detailed implementation instructions and architectural details are available in `.github/copilot-instructions.md`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🤝 Contributing
 
-## Deploy on Vercel
+This is a comprehensive retail management system designed for scalability and extensibility. Follow the modular architecture when adding new features.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Built with ❤️ for modern retail businesses**

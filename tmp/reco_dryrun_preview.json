@@ -1,0 +1,321 @@
+{
+  "sourceFile": "/home/kalki/Desktop/IshwarRetail/RECO 3M 27-10-25 (1).csv",
+  "totalRowsParsed": 61347,
+  "itemsFound": 61345,
+  "locationNames": [
+    "HALDWANI",
+    "RUDRAPUR",
+    "P I N K",
+    "SITARA"
+  ],
+  "groupStartIdx": 19,
+  "groupSize": 11,
+  "storeMapping": {
+    "HALDWANI": "HALDWANI",
+    "RUDRAPUR": "RUDRAPUR",
+    "P I N K": "PINK",
+    "SITARA": "SITARA"
+  },
+  "sample": [
+    {
+      "row": 1,
+      "barcode": "1024EZP0",
+      "name": "ALLAIRA APPRAN BLACK",
+      "mrp": 315,
+      "closingQty": 6,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 3,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 2,
+      "barcode": "1024TTA0",
+      "name": "ALLAIRA BLACK HEAVY CUTICAL CUTTER",
+      "mrp": 999,
+      "closingQty": 5,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 2,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 3,
+      "barcode": "1024ESS3",
+      "name": "ALLAIRA BOOK EYELASH 3DA06",
+      "mrp": 530,
+      "closingQty": 6,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 3,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 4,
+      "barcode": "1024ESS7",
+      "name": "ALLAIRA BOOK EYELASH 3DA09",
+      "mrp": 530,
+      "closingQty": 2,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 2,
+        "P I N K": 0,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 5,
+      "barcode": "1024ESS4",
+      "name": "ALLAIRA BOOK EYELASH 3DA17",
+      "mrp": 530,
+      "closingQty": 0,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 0,
+        "P I N K": 0,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 6,
+      "barcode": "1024ESS2",
+      "name": "ALLAIRA BOOK EYELASH AL",
+      "mrp": 530,
+      "closingQty": 3,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 1,
+        "P I N K": 2,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 7,
+      "barcode": "1024ESS1",
+      "name": "ALLAIRA BOOK EYELASH DD",
+      "mrp": 530,
+      "closingQty": 3,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 1,
+        "P I N K": 2,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 8,
+      "barcode": "1024ESS6",
+      "name": "ALLAIRA BOOK EYELASH JT",
+      "mrp": 530,
+      "closingQty": 6,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 3,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 9,
+      "barcode": "1024ESS5",
+      "name": "ALLAIRA BOOK EYELASH LV4",
+      "mrp": 530,
+      "closingQty": 6,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 3,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 10,
+      "barcode": "1024ESS8",
+      "name": "ALLAIRA BOOK EYELASH ZXI",
+      "mrp": 530,
+      "closingQty": 1,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 0,
+        "P I N K": 1,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 11,
+      "barcode": "1024TZ0",
+      "name": "ALLAIRA BOTTLE  TRIG HAIR SPRAY",
+      "mrp": 99,
+      "closingQty": 4,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 4,
+        "P I N K": 0,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 12,
+      "barcode": "1024EE1",
+      "name": "ALLAIRA BOTTLE AVON PET TRAN. 100ML",
+      "mrp": 35,
+      "closingQty": 0,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 0,
+        "P I N K": 0,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 13,
+      "barcode": "1024EE0",
+      "name": "ALLAIRA BOTTLE AVON PET TRAN. 200ML",
+      "mrp": 35,
+      "closingQty": 1,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 0,
+        "P I N K": 1,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 14,
+      "barcode": "1024DE1",
+      "name": "ALLAIRA BOTTLE DISPENSER PUMP",
+      "mrp": 65,
+      "closingQty": 2,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 2,
+        "P I N K": 0,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 15,
+      "barcode": "1024ET0",
+      "name": "ALLAIRA BOTTLE GREEN",
+      "mrp": 40,
+      "closingQty": 38,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 11,
+        "P I N K": 6,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 16,
+      "barcode": "1024DE2",
+      "name": "ALLAIRA BOTTLE PUMP PET BOSTAN",
+      "mrp": 65,
+      "closingQty": 3,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 0,
+        "P I N K": 3,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 17,
+      "barcode": "1024DP4",
+      "name": "ALLAIRA BOTTLE SQUARE HDP PET 250ML",
+      "mrp": 80,
+      "closingQty": 10,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 5,
+        "P I N K": 5,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 18,
+      "barcode": "1024EP0",
+      "name": "ALLAIRA BOTTLE SQUARE TRAN.",
+      "mrp": 45,
+      "closingQty": 3,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 1,
+        "P I N K": 2,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 19,
+      "barcode": "1024DS7",
+      "name": "ALLAIRA BOWL ASSORTED ROUND HAIR COLOR",
+      "mrp": 80,
+      "closingQty": 3,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 1,
+        "P I N K": 2,
+        "SITARA": 0
+      }
+    },
+    {
+      "row": 20,
+      "barcode": "1024DS0",
+      "name": "ALLAIRA BOWL ASSORTED SQUARE HAIR COLOR",
+      "mrp": 80,
+      "closingQty": 2,
+      "brand": "ALLAIRA PROFESSIONAL",
+      "category": "SALON ACCESSORIES",
+      "perStore": {
+        "HALDWANI": 0,
+        "RUDRAPUR": 1,
+        "P I N K": 1,
+        "SITARA": 0
+      }
+    }
+  ]
+}

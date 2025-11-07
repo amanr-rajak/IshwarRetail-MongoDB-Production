@@ -1,0 +1,703 @@
+Dry-run preview saved to: /home/kalki/Desktop/IshwarRetail/tmp/reco_dryrun_preview.json
+Total CSV rows: 61347, parsed items: 61345
+
+🏷️ Upserting 743 brands...
+  Brands processed: 10/743
+  Brands processed: 20/743
+  Brands processed: 30/743
+  Brands processed: 40/743
+  Brands processed: 50/743
+  Brands processed: 60/743
+  Brands processed: 70/743
+  Brands processed: 80/743
+  Brands processed: 90/743
+  Brands processed: 100/743
+  Brands processed: 110/743
+  Brands processed: 120/743
+  Brands processed: 130/743
+  Brands processed: 140/743
+  Brands processed: 150/743
+  Brands processed: 160/743
+  Brands processed: 170/743
+  Brands processed: 180/743
+  Brands processed: 190/743
+  Brands processed: 200/743
+  Brands processed: 210/743
+  Brands processed: 220/743
+  Brands processed: 230/743
+  Brands processed: 240/743
+  Brands processed: 250/743
+  Brands processed: 260/743
+  Brands processed: 270/743
+  Brands processed: 280/743
+  Brands processed: 290/743
+  Brands processed: 300/743
+  Brands processed: 310/743
+  Brands processed: 320/743
+  Brands processed: 330/743
+  Brands processed: 340/743
+  Brands processed: 350/743
+  Brands processed: 360/743
+  Brands processed: 370/743
+  Brands processed: 380/743
+  Brands processed: 390/743
+  Brands processed: 400/743
+  Brands processed: 410/743
+  Brands processed: 420/743
+  Brands processed: 430/743
+  Brands processed: 440/743
+  Brands processed: 450/743
+  Brands processed: 460/743
+  Brands processed: 470/743
+  Brands processed: 480/743
+  Brands processed: 490/743
+  Brands processed: 500/743
+  Brands processed: 510/743
+  Brands processed: 520/743
+  Brands processed: 530/743
+  Brands processed: 540/743
+  Brands processed: 550/743
+  Brands processed: 560/743
+  Brands processed: 570/743
+  Brands processed: 580/743
+  Brands processed: 590/743
+  Brands processed: 600/743
+  Brands processed: 610/743
+  Brands processed: 620/743
+  Brands processed: 630/743
+  Brands processed: 640/743
+  Brands processed: 650/743
+  Brands processed: 660/743
+  Brands processed: 670/743
+  Brands processed: 680/743
+  Brands processed: 690/743
+  Brands processed: 700/743
+  Brands processed: 710/743
+  Brands processed: 720/743
+  Brands processed: 730/743
+  Brands processed: 740/743
+✅ Completed 743 brands
+
+📂 Upserting 763 categories...
+✅ Completed 763 categories
+
+📦 Upserting 61345 items with relationships...
+  Progress: 100/61345
+  Progress: 200/61345
+  Progress: 300/61345
+  Progress: 400/61345
+  Progress: 500/61345
+  Progress: 600/61345
+  Progress: 700/61345
+  Progress: 800/61345
+  Progress: 900/61345
+  Progress: 1000/61345
+  Progress: 1100/61345
+  Progress: 1200/61345
+  Progress: 1300/61345
+  Progress: 1400/61345
+  Progress: 1500/61345
+  Progress: 1600/61345
+  Progress: 1700/61345
+  Progress: 1800/61345
+  Progress: 1900/61345
+  Progress: 2000/61345
+  Progress: 2100/61345
+  Progress: 2200/61345
+  Progress: 2300/61345
+  Progress: 2400/61345
+  Progress: 2500/61345
+  Progress: 2600/61345
+  Progress: 2700/61345
+  Progress: 2800/61345
+  Progress: 2900/61345
+  Progress: 3000/61345
+  Progress: 3100/61345
+  Progress: 3200/61345
+  Progress: 3300/61345
+  Progress: 3400/61345
+  Progress: 3500/61345
+  Progress: 3600/61345
+  Progress: 3700/61345
+  Progress: 3800/61345
+  Progress: 3900/61345
+  Progress: 4000/61345
+  Progress: 4100/61345
+  Progress: 4200/61345
+  Progress: 4300/61345
+  Progress: 4400/61345
+  Progress: 4500/61345
+  Progress: 4600/61345
+  Progress: 4700/61345
+  Progress: 4800/61345
+  Progress: 4900/61345
+  Progress: 5000/61345
+  Progress: 5100/61345
+  Progress: 5200/61345
+  Progress: 5300/61345
+  Progress: 5400/61345
+  Progress: 5500/61345
+  Progress: 5600/61345
+  Progress: 5700/61345
+  Progress: 5800/61345
+  Progress: 5900/61345
+  Progress: 6000/61345
+  Progress: 6100/61345
+  Progress: 6200/61345
+  Progress: 6300/61345
+  Progress: 6400/61345
+  Progress: 6500/61345
+  Progress: 6600/61345
+  Progress: 6700/61345
+  Progress: 6800/61345
+  Progress: 6900/61345
+  Progress: 7000/61345
+  Progress: 7100/61345
+  Progress: 7200/61345
+  Progress: 7300/61345
+  Progress: 7400/61345
+  Progress: 7500/61345
+  Progress: 7600/61345
+  Progress: 7700/61345
+  Progress: 7800/61345
+  Progress: 7900/61345
+  Progress: 8000/61345
+  Progress: 8100/61345
+  Progress: 8200/61345
+  Progress: 8300/61345
+  Progress: 8400/61345
+  Progress: 8500/61345
+  Progress: 8600/61345
+  Progress: 8700/61345
+  Progress: 8800/61345
+  Progress: 8900/61345
+  Progress: 9000/61345
+  Progress: 9100/61345
+  Progress: 9200/61345
+  Progress: 9300/61345
+  Progress: 9400/61345
+  Progress: 9500/61345
+  Progress: 9600/61345
+  Progress: 9700/61345
+  Progress: 9800/61345
+  Progress: 9900/61345
+  Progress: 10000/61345
+  Progress: 10100/61345
+  Progress: 10200/61345
+  Progress: 10300/61345
+  Progress: 10400/61345
+  Progress: 10500/61345
+  Progress: 10600/61345
+  Progress: 10700/61345
+  Progress: 10800/61345
+  Progress: 10900/61345
+  Progress: 11000/61345
+  Progress: 11100/61345
+  Progress: 11200/61345
+  Progress: 11300/61345
+  Progress: 11400/61345
+  Progress: 11500/61345
+  Progress: 11600/61345
+  Progress: 11700/61345
+  Progress: 11800/61345
+  Progress: 11900/61345
+  Progress: 12000/61345
+  Progress: 12100/61345
+  Progress: 12200/61345
+  Progress: 12300/61345
+  Progress: 12400/61345
+  Progress: 12500/61345
+  Progress: 12600/61345
+  Progress: 12700/61345
+  Progress: 12800/61345
+  Progress: 12900/61345
+  Progress: 13000/61345
+  Progress: 13100/61345
+  Progress: 13200/61345
+  Progress: 13300/61345
+  Progress: 13400/61345
+  Progress: 13500/61345
+  Progress: 13600/61345
+  Progress: 13700/61345
+  Progress: 13800/61345
+  Progress: 13900/61345
+  Progress: 14000/61345
+  Progress: 14100/61345
+  Progress: 14200/61345
+  Progress: 14300/61345
+  Progress: 14400/61345
+  Progress: 14500/61345
+  Progress: 14600/61345
+  Progress: 14700/61345
+  Progress: 14800/61345
+  Progress: 14900/61345
+  Progress: 15000/61345
+  Progress: 15100/61345
+  Progress: 15200/61345
+  Progress: 15300/61345
+  Progress: 15400/61345
+  Progress: 15500/61345
+  Progress: 15600/61345
+  Progress: 15700/61345
+  Progress: 15800/61345
+  Progress: 15900/61345
+  Progress: 16000/61345
+  Progress: 16100/61345
+  Progress: 16200/61345
+  Progress: 16300/61345
+  Progress: 16400/61345
+  Progress: 16500/61345
+  Progress: 16600/61345
+  Progress: 16700/61345
+  Progress: 16800/61345
+  Progress: 16900/61345
+  Progress: 17000/61345
+  Progress: 17100/61345
+  Progress: 17200/61345
+  Progress: 17300/61345
+  Progress: 17400/61345
+  Progress: 17500/61345
+  Progress: 17600/61345
+  Progress: 17700/61345
+  Progress: 17800/61345
+  Progress: 17900/61345
+  Progress: 18000/61345
+  Progress: 18100/61345
+  Progress: 18200/61345
+  Progress: 18300/61345
+  Progress: 18400/61345
+  Progress: 18500/61345
+  Progress: 18600/61345
+  Progress: 18700/61345
+  Progress: 18800/61345
+  Progress: 18900/61345
+  Progress: 19000/61345
+  Progress: 19100/61345
+  Progress: 19200/61345
+  Progress: 19300/61345
+  Progress: 19400/61345
+  Progress: 19500/61345
+  Progress: 19600/61345
+  Progress: 19700/61345
+  Progress: 19800/61345
+  Progress: 19900/61345
+  Progress: 20000/61345
+  Progress: 20100/61345
+  Progress: 20200/61345
+  Progress: 20300/61345
+  Progress: 20400/61345
+  Progress: 20500/61345
+  Progress: 20600/61345
+  Progress: 20700/61345
+  Progress: 20800/61345
+  Progress: 20900/61345
+  Progress: 21000/61345
+  Progress: 21100/61345
+  Progress: 21200/61345
+  Progress: 21300/61345
+  Progress: 21400/61345
+  Progress: 21500/61345
+  Progress: 21600/61345
+  Progress: 21700/61345
+  Progress: 21800/61345
+  Progress: 21900/61345
+  Progress: 22000/61345
+  Progress: 22100/61345
+  Progress: 22200/61345
+  Progress: 22300/61345
+  Progress: 22400/61345
+  Progress: 22500/61345
+  Progress: 22600/61345
+  Progress: 22700/61345
+  Progress: 22800/61345
+  Progress: 22900/61345
+  Progress: 23000/61345
+  Progress: 23100/61345
+  Progress: 23200/61345
+  Progress: 23300/61345
+  Progress: 23400/61345
+  Progress: 23500/61345
+  Progress: 23600/61345
+  Progress: 23700/61345
+  Progress: 23800/61345
+  Progress: 23900/61345
+  Progress: 24000/61345
+  Progress: 24100/61345
+  Progress: 24200/61345
+  Progress: 24300/61345
+  Progress: 24400/61345
+  Progress: 24500/61345
+  Progress: 24600/61345
+  Progress: 24700/61345
+  Progress: 24800/61345
+  Progress: 24900/61345
+  Progress: 25000/61345
+  Progress: 25100/61345
+  Progress: 25200/61345
+  Progress: 25300/61345
+  Progress: 25400/61345
+  Progress: 25500/61345
+  Progress: 25600/61345
+  Progress: 25700/61345
+  Progress: 25800/61345
+  Progress: 25900/61345
+  Progress: 26000/61345
+  Progress: 26100/61345
+  Progress: 26200/61345
+  Progress: 26300/61345
+  Progress: 26400/61345
+  Progress: 26500/61345
+  Progress: 26600/61345
+  Progress: 26700/61345
+  Progress: 26800/61345
+  Progress: 26900/61345
+  Progress: 27000/61345
+  Progress: 27100/61345
+  Progress: 27200/61345
+  Progress: 27300/61345
+  Progress: 27400/61345
+  Progress: 27500/61345
+  Progress: 27600/61345
+  Progress: 27700/61345
+  Progress: 27800/61345
+  Progress: 27900/61345
+  Progress: 28000/61345
+  Progress: 28100/61345
+  Progress: 28200/61345
+  Progress: 28300/61345
+  Progress: 28400/61345
+  Progress: 28500/61345
+  Progress: 28600/61345
+  Progress: 28700/61345
+  Progress: 28800/61345
+  Progress: 28900/61345
+  Progress: 29000/61345
+  Progress: 29100/61345
+  Progress: 29200/61345
+  Progress: 29300/61345
+  Progress: 29400/61345
+  Progress: 29500/61345
+  Progress: 29600/61345
+  Progress: 29700/61345
+  Progress: 29800/61345
+  Progress: 29900/61345
+  Progress: 30000/61345
+  Progress: 30100/61345
+  Progress: 30200/61345
+  Progress: 30300/61345
+  Progress: 30400/61345
+  Progress: 30500/61345
+  Progress: 30600/61345
+  Progress: 30700/61345
+  Progress: 30800/61345
+  Progress: 30900/61345
+  Progress: 31000/61345
+  Progress: 31100/61345
+  Progress: 31200/61345
+  Progress: 31300/61345
+  Progress: 31400/61345
+  Progress: 31500/61345
+  Progress: 31600/61345
+  Progress: 31700/61345
+  Progress: 31800/61345
+  Progress: 31900/61345
+  Progress: 32000/61345
+  Progress: 32100/61345
+  Progress: 32200/61345
+  Progress: 32300/61345
+  Progress: 32400/61345
+  Progress: 32500/61345
+  Progress: 32600/61345
+  Progress: 32700/61345
+  Progress: 32800/61345
+  Progress: 32900/61345
+  Progress: 33000/61345
+  Progress: 33100/61345
+  Progress: 33200/61345
+  Progress: 33300/61345
+  Progress: 33400/61345
+  Progress: 33500/61345
+  Progress: 33600/61345
+  Progress: 33700/61345
+  Progress: 33800/61345
+  Progress: 33900/61345
+  Progress: 34000/61345
+  Progress: 34100/61345
+  Progress: 34200/61345
+  Progress: 34300/61345
+  Progress: 34400/61345
+  Progress: 34500/61345
+  Progress: 34600/61345
+  Progress: 34700/61345
+  Progress: 34800/61345
+  Progress: 34900/61345
+  Progress: 35000/61345
+  Progress: 35100/61345
+  Progress: 35200/61345
+  Progress: 35300/61345
+  Progress: 35400/61345
+  Progress: 35500/61345
+  Progress: 35600/61345
+  Progress: 35700/61345
+  Progress: 35800/61345
+  Progress: 35900/61345
+  Progress: 36000/61345
+  Progress: 36100/61345
+  Progress: 36200/61345
+  Progress: 36300/61345
+  Progress: 36400/61345
+  Progress: 36500/61345
+  Progress: 36600/61345
+  Progress: 36700/61345
+  Progress: 36800/61345
+  Progress: 36900/61345
+  Progress: 37000/61345
+  Progress: 37100/61345
+  Progress: 37200/61345
+  Progress: 37300/61345
+  Progress: 37400/61345
+  Progress: 37500/61345
+  Progress: 37600/61345
+  Progress: 37700/61345
+  Progress: 37800/61345
+  Progress: 37900/61345
+  Progress: 38000/61345
+  Progress: 38100/61345
+  Progress: 38200/61345
+  Progress: 38300/61345
+  Progress: 38400/61345
+  Progress: 38500/61345
+  Progress: 38600/61345
+  Progress: 38700/61345
+  Progress: 38800/61345
+  Progress: 38900/61345
+  Progress: 39000/61345
+  Progress: 39100/61345
+  Progress: 39200/61345
+  Progress: 39300/61345
+  Progress: 39400/61345
+  Progress: 39500/61345
+  Progress: 39600/61345
+  Progress: 39700/61345
+  Progress: 39800/61345
+  Progress: 39900/61345
+  Progress: 40000/61345
+  Progress: 40100/61345
+  Progress: 40200/61345
+  Progress: 40300/61345
+  Progress: 40400/61345
+  Progress: 40500/61345
+  Progress: 40600/61345
+  Progress: 40700/61345
+  Progress: 40800/61345
+  Progress: 40900/61345
+  Progress: 41000/61345
+  Progress: 41100/61345
+  Progress: 41200/61345
+  Progress: 41300/61345
+  Progress: 41400/61345
+  Progress: 41500/61345
+  Progress: 41600/61345
+  Progress: 41700/61345
+  Progress: 41800/61345
+  Progress: 41900/61345
+  Progress: 42000/61345
+  Progress: 42100/61345
+  Progress: 42200/61345
+  Progress: 42300/61345
+  Progress: 42400/61345
+  Progress: 42500/61345
+  Progress: 42600/61345
+  Progress: 42700/61345
+  Progress: 42800/61345
+  Progress: 42900/61345
+  Progress: 43000/61345
+  Progress: 43100/61345
+  Progress: 43200/61345
+  Progress: 43300/61345
+  Progress: 43400/61345
+  Progress: 43500/61345
+  Progress: 43600/61345
+  Progress: 43700/61345
+  Progress: 43800/61345
+  Progress: 43900/61345
+  Progress: 44000/61345
+  Progress: 44100/61345
+  Progress: 44200/61345
+  Progress: 44300/61345
+  Progress: 44400/61345
+  Progress: 44500/61345
+  Progress: 44600/61345
+  Progress: 44700/61345
+  Progress: 44800/61345
+  Progress: 44900/61345
+  Progress: 45000/61345
+  Progress: 45100/61345
+  Progress: 45200/61345
+  Progress: 45300/61345
+  Progress: 45400/61345
+  Progress: 45500/61345
+  Progress: 45600/61345
+  Progress: 45700/61345
+  Progress: 45800/61345
+  Progress: 45900/61345
+  Progress: 46000/61345
+  Progress: 46100/61345
+  Progress: 46200/61345
+  Progress: 46300/61345
+  Progress: 46400/61345
+  Progress: 46500/61345
+  Progress: 46600/61345
+  Progress: 46700/61345
+  Progress: 46800/61345
+  Progress: 46900/61345
+  Progress: 47000/61345
+  Progress: 47100/61345
+  Progress: 47200/61345
+  Progress: 47300/61345
+  Progress: 47400/61345
+  Progress: 47500/61345
+  Progress: 47600/61345
+  Progress: 47700/61345
+  Progress: 47800/61345
+  Progress: 47900/61345
+  Progress: 48000/61345
+  Progress: 48100/61345
+  Progress: 48200/61345
+  Progress: 48300/61345
+  Progress: 48400/61345
+  Progress: 48500/61345
+  Progress: 48600/61345
+  Progress: 48700/61345
+  Progress: 48800/61345
+  Progress: 48900/61345
+  Progress: 49000/61345
+  Progress: 49100/61345
+  Progress: 49200/61345
+  Progress: 49300/61345
+  Progress: 49400/61345
+  Progress: 49500/61345
+  Progress: 49600/61345
+  Progress: 49700/61345
+  Progress: 49800/61345
+  Progress: 49900/61345
+  Progress: 50000/61345
+  Progress: 50100/61345
+  Progress: 50200/61345
+  Progress: 50300/61345
+  Progress: 50400/61345
+  Progress: 50500/61345
+  Progress: 50600/61345
+  Progress: 50700/61345
+  Progress: 50800/61345
+  Progress: 50900/61345
+  Progress: 51000/61345
+  Progress: 51100/61345
+  Progress: 51200/61345
+  Progress: 51300/61345
+  Progress: 51400/61345
+  Progress: 51500/61345
+  Progress: 51600/61345
+  Progress: 51700/61345
+  Progress: 51800/61345
+  Progress: 51900/61345
+  Progress: 52000/61345
+  Progress: 52100/61345
+  Progress: 52200/61345
+  Progress: 52300/61345
+  Progress: 52400/61345
+  Progress: 52500/61345
+  Progress: 52600/61345
+  Progress: 52700/61345
+  Progress: 52800/61345
+  Progress: 52900/61345
+  Progress: 53000/61345
+  Progress: 53100/61345
+  Progress: 53200/61345
+  Progress: 53300/61345
+  Progress: 53400/61345
+  Progress: 53500/61345
+  Progress: 53600/61345
+  Progress: 53700/61345
+  Progress: 53800/61345
+  Progress: 53900/61345
+  Progress: 54000/61345
+  Progress: 54100/61345
+  Progress: 54200/61345
+  Progress: 54300/61345
+  Progress: 54400/61345
+  Progress: 54500/61345
+  Progress: 54600/61345
+  Progress: 54700/61345
+  Progress: 54800/61345
+  Progress: 54900/61345
+  Progress: 55000/61345
+  Progress: 55100/61345
+  Progress: 55200/61345
+  Progress: 55300/61345
+  Progress: 55400/61345
+  Progress: 55500/61345
+  Progress: 55600/61345
+  Progress: 55700/61345
+  Progress: 55800/61345
+  Progress: 55900/61345
+  Progress: 56000/61345
+  Progress: 56100/61345
+  Progress: 56200/61345
+  Progress: 56300/61345
+  Progress: 56400/61345
+  Progress: 56500/61345
+  Progress: 56600/61345
+  Progress: 56700/61345
+  Progress: 56800/61345
+  Progress: 56900/61345
+  Progress: 57000/61345
+  Progress: 57100/61345
+  Progress: 57200/61345
+  Progress: 57300/61345
+  Progress: 57400/61345
+  Progress: 57500/61345
+  Progress: 57600/61345
+  Progress: 57700/61345
+  Progress: 57800/61345
+  Progress: 57900/61345
+  Progress: 58000/61345
+  Progress: 58100/61345
+  Progress: 58200/61345
+  Progress: 58300/61345
+  Progress: 58400/61345
+  Progress: 58500/61345
+  Progress: 58600/61345
+  Progress: 58700/61345
+  Progress: 58800/61345
+  Progress: 58900/61345
+  Progress: 59000/61345
+  Progress: 59100/61345
+  Progress: 59200/61345
+  Progress: 59300/61345
+  Progress: 59400/61345
+  Progress: 59500/61345
+  Progress: 59600/61345
+  Progress: 59700/61345
+  Progress: 59800/61345
+  Progress: 59900/61345
+  Progress: 60000/61345
+  Progress: 60100/61345
+  Progress: 60200/61345
+  Progress: 60300/61345
+  Progress: 60400/61345
+  Progress: 60500/61345
+  Progress: 60600/61345
+  Progress: 60700/61345
+  Progress: 60800/61345
+  Progress: 60900/61345
+  Progress: 61000/61345
+  Progress: 61100/61345
+  Progress: 61200/61345
+  Progress: 61300/61345
+
+✅ Import complete!
+   Brands: 743
+   Categories: 763
+   Items applied: 61345
+   Skipped: 0

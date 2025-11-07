@@ -1,0 +1,1081 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// AUTHENTICATION & ORGANIZATION MODELS
+// ==========================================
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String?
+  phone        String?
+  avatar       String?
+  status       UserStatus @default(ACTIVE)
+  
+  // Associations
+  roleId       String?
+  role         Role?     @relation(fields: [roleId], references: [id])
+  storeId      String?
+  store        Store?    @relation(fields: [storeId], references: [id])
+  
+  // Audit fields
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  createdBy    String?
+  updatedBy    String?
+  
+  // Relations
+  sessions     UserSession[]
+  auditLogs    AuditLog[]
+  posShifts    POSShift[]
+  sales        Sale[]
+  auditsCreated PhysicalStockAudit[] @relation("AuditCreatedBy")
+  auditsSubmitted PhysicalStockAudit[] @relation("AuditSubmittedBy")
+  auditsApproved PhysicalStockAudit[] @relation("AuditApprovedBy")
+  auditsRejected PhysicalStockAudit[] @relation("AuditRejectedBy")
+  
+  @@map("users")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions Json     // Store permissions as JSON array
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  users       User[]
+  
+  @@map("roles")
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  
+  createdAt DateTime @default(now())
+  
+  @@map("user_sessions")
+}
+
+model Store {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  type        StoreType @default(OWNED)
+  
+  // Location
+  address     Json?     // Store full address as JSON
+  coordinates Json?     // Lat/lng for location services
+  
+  // Business info
+  gstNo       String?
+  phone       String?
+  email       String?
+  
+  // Hierarchy
+  parentStoreId String?
+  parentStore   Store?  @relation("StoreHierarchy", fields: [parentStoreId], references: [id])
+  childStores   Store[] @relation("StoreHierarchy")
+  
+  // Status
+  status      StoreStatus @default(ACTIVE)
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Relations
+  users       User[]
+  inventory   Inventory[]
+  sales       Sale[]
+  posTerminals POSTerminal[]
+  purchaseOrders PurchaseOrder[] @relation("POStore")
+  purchaseInvoiceItems PurchaseInvoiceItem[] @relation("PurchaseInvoiceStore")
+  stockMovementsFrom StockMovement[] @relation("StockMovementFrom")
+  stockMovementsTo StockMovement[] @relation("StockMovementTo")
+  serialNumbers SerialNumber[] @relation("SerialStore")
+  stockThresholds StockThreshold[] @relation("StoreThresholds")
+  audits PhysicalStockAudit[] @relation("AuditStore")
+  
+  @@map("stores")
+}
+
+enum StoreType {
+  OWNED
+  FRANCHISE
+  CONSIGNMENT
+}
+
+enum StoreStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+// ==========================================
+// MASTER DATA MODELS
+// ==========================================
+
+model Item {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  description String?
+  
+  // Classification
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  brandId     String?
+  brand       Brand?    @relation(fields: [brandId], references: [id])
+  
+  // Pricing
+  mrp         Decimal
+  sellingPrice Decimal
+  costPrice   Decimal
+  
+  // Tax
+  taxId       String?
+  tax         Tax?     @relation(fields: [taxId], references: [id])
+  
+  // Product details
+  barcode     String?  @unique
+  images      Json?    // Array of image URLs
+  
+  // Flags
+  isActive    Boolean  @default(true)
+  isOnline    Boolean  @default(true)
+  trackStock  Boolean  @default(true)
+  allowBackorder Boolean @default(false)
+  
+  // Batch/Serial Tracking
+  trackBatch  Boolean  @default(false)
+  trackSerial Boolean  @default(false)
+  hasExpiry   Boolean  @default(false)
+  shelfLifeDays Int?   // Default shelf life in days
+  
+  // Physical properties
+  weight      Decimal?
+  dimensions  Json?    // Length, width, height
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String?
+  updatedBy   String?
+  
+  // Relations
+  inventory   Inventory[]
+  saleItems   SaleItem[]
+  purchaseOrderItems PurchaseOrderItem[]
+  purchaseInvoiceItems PurchaseInvoiceItem[] @relation("PurchaseInvoiceItems")
+  stockMovements StockMovement[]
+  goodsReceiptItems GoodsReceiptItem[] @relation("GRNItems")
+  batches     ItemBatch[] @relation("ItemBatches")
+  serialNumbers SerialNumber[] @relation("ItemSerials")
+  stockThresholds StockThreshold[] @relation("ItemThresholds")
+  physicalCounts PhysicalStockCount[] @relation("CountItems")
+  
+  @@map("items")
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  slug        String  @unique
+  
+  // Hierarchy
+  parentId    String?
+  parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  
+  // Display
+  image       String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  items       Item[]
+  
+  @@map("categories")
+}
+
+model Brand {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+  logo        String?
+  website     String?
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  items       Item[]
+  
+  @@map("brands")
+}
+
+model Tax {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  rate        Decimal
+  type        TaxType
+  description String?
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  items       Item[]
+  
+  @@map("taxes")
+}
+
+enum TaxType {
+  GST
+  VAT
+  FLAT
+  NONE
+}
+
+model Customer {
+  id           String  @id @default(cuid())
+  code         String  @unique
+  name         String
+  phone        String?
+  email        String?
+  
+  // Loyalty
+  loyaltyPoints Int    @default(0)
+  loyaltyTier   String @default("BRONZE")
+  
+  // Personal details
+  dateOfBirth  DateTime?
+  anniversary  DateTime?
+  gender       String?
+  
+  // Address (JSON for flexibility)
+  addresses    Json?
+  
+  // Business info (for B2B customers)
+  gstNo        String?
+  creditLimit  Decimal? 
+  creditTerms  Int?     // Days
+  
+  // Status
+  isActive     Boolean  @default(true)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  sales        Sale[]
+  loyaltyTransactions LoyaltyTransaction[]
+  serialNumbers SerialNumber[] @relation("CustomerSerials")
+  
+  @@map("customers")
+}
+
+model Vendor {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  name        String
+  
+  // Contact
+  phone       String?
+  email       String?
+  website     String?
+  
+  // Business details
+  gstNo       String?
+  panNo       String?
+  
+  // Address
+  address     Json?
+  
+  // Payment terms
+  paymentTerms Int?   // Days
+  creditLimit  Decimal? 
+  
+  // Banking
+  bankDetails Json?
+  
+  // Status
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  purchaseOrders PurchaseOrder[]
+  purchaseInvoices PurchaseInvoice[]
+  
+  @@map("vendors")
+}
+
+// ==========================================
+// INVENTORY & WAREHOUSE MODELS
+// ==========================================
+
+model Inventory {
+  id         String @id @default(cuid())
+  
+  storeId    String
+  store      Store  @relation(fields: [storeId], references: [id])
+  itemId     String
+  item       Item   @relation(fields: [itemId], references: [id])
+  
+  quantity   Decimal 
+  reservedQty Decimal @default(0) 
+  
+  // Optional batch/serial tracking
+  batchNo    String?
+  serialNo   String?
+  expiryDate DateTime?
+  
+  // Location within store
+  binLocation String?
+  
+  // Costing
+  avgCost    Decimal 
+  lastCost   Decimal 
+  
+  updatedAt  DateTime @updatedAt
+  
+  @@unique([storeId, itemId, batchNo])
+  @@map("inventory")
+}
+
+model ItemBatch {
+  id          String @id @default(cuid())
+  batchNo     String
+  
+  itemId      String
+  item        Item   @relation("ItemBatches", fields: [itemId], references: [id])
+  
+  // Batch details
+  manufacturingDate DateTime?
+  expiryDate        DateTime?
+  supplierBatchNo   String?
+  
+  // Costing for this batch
+  unitCost    Decimal
+  
+  // Status
+  status      BatchStatus @default(ACTIVE)
+  
+  createdAt   DateTime @default(now())
+  createdBy   String?
+  
+  // Relations
+  serialNumbers SerialNumber[]
+  physicalCounts PhysicalStockCount[] @relation("CountBatches")
+  
+  @@unique([itemId, batchNo])
+  @@map("item_batches")
+}
+
+enum BatchStatus {
+  ACTIVE
+  EXPIRED
+  RECALLED
+  QUARANTINED
+}
+
+model SerialNumber {
+  id          String @id @default(cuid())
+  serialNo    String
+  
+  itemId      String
+  item        Item   @relation("ItemSerials", fields: [itemId], references: [id])
+  batchId     String?
+  batch       ItemBatch? @relation(fields: [batchId], references: [id])
+  
+  // Current location
+  storeId     String?
+  store       Store?  @relation("SerialStore", fields: [storeId], references: [id])
+  
+  // Status tracking
+  status      SerialStatus @default(AVAILABLE)
+  soldDate    DateTime?
+  customerId  String?
+  customer    Customer? @relation("CustomerSerials", fields: [customerId], references: [id])
+  
+  // Warranty/Service
+  warrantyStartDate DateTime?
+  warrantyEndDate   DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([itemId, serialNo])
+  @@map("serial_numbers")
+}
+
+enum SerialStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  RETURNED
+  DEFECTIVE
+  SERVICING
+}
+
+model StockThreshold {
+  id              String @id @default(cuid())
+  
+  itemId          String
+  item            Item   @relation("ItemThresholds", fields: [itemId], references: [id])
+  storeId         String
+  store           Store  @relation("StoreThresholds", fields: [storeId], references: [id])
+  
+  // Threshold levels
+  minLevel        Decimal  // Low stock alert level
+  maxLevel        Decimal? // Overstock alert level
+  reorderLevel    Decimal  // Critical reorder level
+  reorderQuantity Decimal  // Suggested reorder quantity
+  
+  // Configuration
+  isActive        Boolean @default(true)
+  alertsEnabled   Boolean @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  createdBy       String?
+  updatedBy       String?
+  
+  @@unique([itemId, storeId])
+  @@map("stock_thresholds")
+}
+
+model StockMovement {
+  id          String @id @default(cuid())
+  
+  type        StockMovementType
+  itemId      String
+  item        Item   @relation(fields: [itemId], references: [id])
+  
+  fromStoreId String?
+  fromStore   Store? @relation("StockMovementFrom", fields: [fromStoreId], references: [id])
+  toStoreId   String?
+  toStore     Store? @relation("StockMovementTo", fields: [toStoreId], references: [id])
+  
+  quantity    Decimal 
+  unitCost    Decimal 
+  
+  // Reference document
+  referenceType String? // SALE, PURCHASE, TRANSFER, ADJUSTMENT
+  referenceId   String?
+  
+  reason      String?
+  notes       String?
+  
+  createdAt   DateTime @default(now())
+  createdBy   String?
+  
+  @@map("stock_movements")
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  TRANSFER
+  ADJUSTMENT
+}
+
+// ==========================================
+// PURCHASE MANAGEMENT MODELS
+// ==========================================
+
+model PurchaseOrder {
+  id          String @id @default(cuid())
+  poNumber    String @unique
+  
+  vendorId    String
+  vendor      Vendor @relation(fields: [vendorId], references: [id])
+  storeId     String
+  store       Store  @relation("POStore", fields: [storeId], references: [id])
+  
+  status      POStatus @default(DRAFT)
+  
+  // Amounts
+  subtotal    Decimal 
+  taxTotal    Decimal 
+  total       Decimal 
+  
+  // Dates
+  orderDate   DateTime @default(now())
+  expectedDate DateTime?
+  
+  // Approval workflow
+  submittedAt DateTime?
+  submittedBy String?
+  approvedAt  DateTime?
+  approvedBy  String?
+  approvalNotes String?
+  rejectedAt  DateTime?
+  rejectedBy  String?
+  rejectionReason String?
+  rejectionNotes String?
+  
+  notes       String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String?
+  
+  items       PurchaseOrderItem[]
+  receipts    GoodsReceipt[]
+  
+  @@map("purchase_orders")
+}
+
+enum POStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CLOSED
+  CANCELLED
+}
+
+model PurchaseOrderItem {
+  id            String @id @default(cuid())
+  
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  itemId          String
+  item            Item   @relation(fields: [itemId], references: [id])
+  
+  quantity        Decimal 
+  receivedQty     Decimal @default(0) 
+  unitPrice       Decimal 
+  total           Decimal 
+  
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id              String @id @default(cuid())
+  grnNumber       String @unique
+  
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  
+  receivedDate    DateTime @default(now())
+  receivedBy      String
+  
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  
+  items           GoodsReceiptItem[]
+  
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptItem {
+  id              String @id @default(cuid())
+  
+  goodsReceiptId  String
+  goodsReceipt    GoodsReceipt @relation(fields: [goodsReceiptId], references: [id])
+  itemId          String
+  item            Item   @relation("GRNItems", fields: [itemId], references: [id])
+  
+  orderedQty      Decimal 
+  receivedQty     Decimal 
+  unitPrice       Decimal 
+  
+  batchNo         String?
+  expiryDate      DateTime?
+  
+  @@map("goods_receipt_items")
+}
+
+model PurchaseInvoice {
+  id                String @id @default(cuid())
+  invoiceNo         String @unique
+  vendorInvoiceNo   String
+  
+  vendorId          String
+  vendor            Vendor @relation(fields: [vendorId], references: [id])
+  
+  invoiceDate       DateTime
+  purchaseDate      DateTime
+  
+  status            String @default("RECEIVED")
+  
+  // Amounts
+  subtotal          Decimal
+  discountTotal     Decimal @default(0)
+  taxTotal          Decimal
+  total             Decimal
+  
+  notes             String?
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  createdBy         String?
+  
+  items             PurchaseInvoiceItem[]
+  
+  @@map("purchase_invoices")
+}
+
+model PurchaseInvoiceItem {
+  id                  String @id @default(cuid())
+  
+  purchaseInvoiceId   String
+  purchaseInvoice     PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id])
+  itemId              String
+  item                Item @relation("PurchaseInvoiceItems", fields: [itemId], references: [id])
+  storeId             String
+  store               Store @relation("PurchaseInvoiceStore", fields: [storeId], references: [id])
+  
+  quantity            Decimal
+  rate                Decimal
+  mrp                 Decimal
+  
+  // Discount fields
+  discount1           Decimal @default(0)
+  discount1Type       String @default("percent")
+  discount2           Decimal @default(0)
+  discount2Type       String @default("percent")
+  discount3           Decimal @default(0)
+  discount3Type       String @default("percent")
+  discount4           Decimal @default(0)
+  discount4Type       String @default("percent")
+  
+  taxPercent          Decimal
+  taxAmount           Decimal
+  total               Decimal
+  
+  @@map("purchase_invoice_items")
+}
+
+// ==========================================
+// SALES MANAGEMENT MODELS
+// ==========================================
+
+model Sale {
+  id          String @id @default(cuid())
+  saleNumber  String @unique
+  
+  channel     SaleChannel
+  
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  
+  // User who created the sale
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  status      SaleStatus @default(DRAFT)
+  
+  // Amounts
+  subtotal    Decimal 
+  taxTotal    Decimal 
+  discountTotal Decimal @default(0) 
+  total       Decimal 
+  
+  // Loyalty points
+  pointsEarned Int @default(0)
+  pointsRedeemed Int @default(0)
+  
+  // Payment
+  paymentStatus PaymentStatus @default(PENDING)
+  
+  // Dates
+  saleDate    DateTime @default(now())
+  
+  notes       String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  items       SaleItem[]
+  payments    Payment[]
+  
+  @@map("sales")
+}
+
+enum SaleChannel {
+  POS
+  ONLINE
+  WHOLESALE
+  PHONE
+}
+
+enum SaleStatus {
+  DRAFT
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  RETURNED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+model SaleItem {
+  id          String @id @default(cuid())
+  
+  saleId      String
+  sale        Sale   @relation(fields: [saleId], references: [id])
+  itemId      String
+  item        Item   @relation(fields: [itemId], references: [id])
+  
+  quantity    Decimal 
+  unitPrice   Decimal 
+  discountPercent Decimal @default(0) 
+  discountAmount  Decimal @default(0) 
+  taxAmount   Decimal @default(0) 
+  total       Decimal 
+  
+  @@map("sale_items")
+}
+
+// ==========================================
+// POS SYSTEM MODELS
+// ==========================================
+
+model POSTerminal {
+  id          String @id @default(cuid())
+  code        String @unique
+  name        String
+  
+  storeId     String
+  store       Store  @relation(fields: [storeId], references: [id])
+  
+  // Hardware info
+  deviceId    String?
+  macAddress  String?
+  ipAddress   String?
+  
+  status      TerminalStatus @default(INACTIVE)
+  
+  // Configuration
+  hardwareProfile Json? // Printer, cash drawer, scanner settings
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  shifts      POSShift[]
+  
+  @@map("pos_terminals")
+}
+
+enum TerminalStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+model POSShift {
+  id              String @id @default(cuid())
+  
+  terminalId      String
+  terminal        POSTerminal @relation(fields: [terminalId], references: [id])
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  
+  openTime        DateTime @default(now())
+  closeTime       DateTime?
+  
+  openingBalance  Decimal 
+  closingBalance  Decimal? 
+  
+  // Cash counts
+  expectedCash    Decimal? 
+  actualCash      Decimal? 
+  variance        Decimal? 
+  
+  status          ShiftStatus @default(OPEN)
+  
+  notes           String?
+  
+  @@map("pos_shifts")
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+// ==========================================
+// PAYMENT MODELS
+// ==========================================
+
+model Payment {
+  id            String @id @default(cuid())
+  
+  saleId        String
+  sale          Sale   @relation(fields: [saleId], references: [id])
+  
+  amount        Decimal 
+  method        PaymentMethod
+  
+  // Gateway info
+  gateway       String? // stripe, razorpay, etc.
+  transactionId String?
+  gatewayResponse Json?
+  
+  status        PaymentStatus @default(PENDING)
+  
+  // For cash payments
+  cashTendered  Decimal? 
+  changeGiven   Decimal? 
+  
+  // For card payments
+  cardLast4     String?
+  cardType      String?
+  
+  processedAt   DateTime?
+  createdAt     DateTime @default(now())
+  
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  UPI
+  WALLET
+  BANK_TRANSFER
+  LOYALTY_POINTS
+}
+
+model PaymentGatewayConfig {
+  id          String @id @default(cuid())
+  name        String
+  provider    String  // stripe, razorpay, paytm, etc.
+  
+  // Credentials
+  apiKey      String
+  apiSecret   String
+  webhookSecret String?
+  
+  // Configuration
+  isActive    Boolean @default(false)
+  isTest      Boolean @default(true)
+  
+  // Channel availability
+  allowedChannels Json // ["POS", "ONLINE", "WHOLESALE"]
+  
+  // Store-specific (optional)
+  storeId     String?
+  
+  extraConfig Json? // Provider-specific settings
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("payment_gateway_configs")
+}
+
+// ==========================================
+// CRM & LOYALTY MODELS
+// ==========================================
+
+model LoyaltyTransaction {
+  id          String @id @default(cuid())
+  
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  
+  type        LoyaltyType
+  points      Int
+  
+  // Reference to source transaction
+  saleId      String?
+  
+  description String?
+  expiryDate  DateTime?
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("loyalty_transactions")
+}
+
+enum LoyaltyType {
+  EARNED
+  REDEEMED
+  EXPIRED
+  ADJUSTED
+}
+
+// ==========================================
+// SYSTEM & AUDIT MODELS
+// ==========================================
+
+model AuditLog {
+  id          String @id @default(cuid())
+  
+  userId      String?
+  user        User?  @relation(fields: [userId], references: [id])
+  
+  action      String
+  module      String
+  description String?
+  
+  // Request details
+  ipAddress   String?
+  userAgent   String?
+  
+  // Data changes
+  oldData     Json?
+  newData     Json?
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("audit_logs")
+}
+
+model CompanySetting {
+  id          String @id @default(cuid())
+  key         String @unique
+  value       Json
+  description String?
+  
+  updatedAt   DateTime @updatedAt
+  updatedBy   String?
+  
+  @@map("company_settings")
+}
+
+// ==========================================
+// OFFLINE SYNC MODELS
+// ==========================================
+
+model OfflineTransaction {
+  id          String @id @default(cuid())
+  
+  localId     String // Client-generated ID
+  terminalId  String
+  
+  type        String // SALE, STOCK_MOVEMENT, etc.
+  payload     Json   // The actual transaction data
+  
+  status      SyncStatus @default(PENDING)
+  syncedAt    DateTime?
+  error       String?
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([localId, terminalId])
+  @@map("offline_transactions")
+}
+
+enum SyncStatus {
+  PENDING
+  SYNCED
+  FAILED
+  CONFLICT
+}
+
+// ==========================================
+// PHYSICAL STOCK AUDIT MODELS
+// ==========================================
+
+model PhysicalStockAudit {
+  id            String @id @default(cuid())
+  auditNumber   String @unique
+  
+  storeId       String
+  store         Store  @relation("AuditStore", fields: [storeId], references: [id])
+  
+  auditType     AuditType
+  description   String?
+  status        AuditStatus @default(DRAFT)
+  
+  // Dates and users
+  createdAt     DateTime @default(now())
+  createdBy     String
+  createdByUser User @relation("AuditCreatedBy", fields: [createdBy], references: [id])
+  
+  submittedAt   DateTime?
+  submittedBy   String?
+  submittedByUser User? @relation("AuditSubmittedBy", fields: [submittedBy], references: [id])
+  
+  approvedAt    DateTime?
+  approvedBy    String?
+  approvedByUser User? @relation("AuditApprovedBy", fields: [approvedBy], references: [id])
+  
+  rejectedAt    DateTime?
+  rejectedBy    String?
+  rejectedByUser User? @relation("AuditRejectedBy", fields: [rejectedBy], references: [id])
+  rejectionReason String?
+  
+  counts        PhysicalStockCount[]
+  
+  @@map("physical_stock_audits")
+}
+
+enum AuditType {
+  FULL
+  CYCLE
+  SPOT
+  PARTIAL
+}
+
+enum AuditStatus {
+  DRAFT
+  IN_PROGRESS  
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model PhysicalStockCount {
+  id              String @id @default(cuid())
+  
+  auditId         String
+  audit           PhysicalStockAudit @relation(fields: [auditId], references: [id])
+  
+  itemId          String
+  item            Item   @relation("CountItems", fields: [itemId], references: [id])
+  
+  batchId         String?
+  batch           ItemBatch? @relation("CountBatches", fields: [batchId], references: [id])
+  
+  systemQuantity  Decimal
+  countedQuantity Decimal?
+  variance        Decimal?
+  varianceValue   Decimal?
+  
+  unitCost        Decimal
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@map("physical_stock_counts")
+}
