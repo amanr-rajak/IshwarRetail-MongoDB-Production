@@ -4,8 +4,6 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import Link from "next/link"
 import { 
   DollarSign, 
@@ -21,26 +19,17 @@ import {
   Tag,
   Layers,
   BarChart3,
-  ArrowUpRight,
-  ArrowDownRight,
   Clock,
   CheckCircle,
-  XCircle,
-  AlertCircle,
   Activity,
   ShoppingBag,
   Truck,
   Store,
-  CreditCard,
-  Percent
+  CreditCard
 } from "lucide-react"
 import { 
   AreaChart, 
   Area, 
-  BarChart, 
-  Bar, 
-  LineChart, 
-  Line, 
   PieChart, 
   Pie, 
   Cell, 
@@ -115,10 +104,11 @@ export default function AdminDashboard() {
   const { data: session } = useSession()
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const [timeRange, setTimeRange] = useState<'today' | 'week' | 'month' | 'year'>('week')
 
   useEffect(() => {
     fetchDashboardStats()
-  }, [])
+  }, [timeRange])
 
   const fetchDashboardStats = async () => {
     try {
@@ -232,6 +222,36 @@ export default function AdminDashboard() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 bg-muted p-1 rounded-lg">
+            <Button 
+              size="sm" 
+              variant={timeRange === 'today' ? 'default' : 'ghost'}
+              onClick={() => setTimeRange('today')}
+            >
+              Today
+            </Button>
+            <Button 
+              size="sm" 
+              variant={timeRange === 'week' ? 'default' : 'ghost'}
+              onClick={() => setTimeRange('week')}
+            >
+              Week
+            </Button>
+            <Button 
+              size="sm" 
+              variant={timeRange === 'month' ? 'default' : 'ghost'}
+              onClick={() => setTimeRange('month')}
+            >
+              Month
+            </Button>
+            <Button 
+              size="sm" 
+              variant={timeRange === 'year' ? 'default' : 'ghost'}
+              onClick={() => setTimeRange('year')}
+            >
+              Year
+            </Button>
+          </div>
           <Button onClick={() => window.open('/pos', '_blank')} className="bg-green-600 hover:bg-green-700">
             <ShoppingCart className="mr-2 h-4 w-4" />
             Open POS
@@ -361,6 +381,144 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Sales Trend Chart */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Sales Trend
+            </CardTitle>
+            <CardDescription>Revenue and order count over time</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={stats?.salesTrend}>
+                <defs>
+                  <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis 
+                  dataKey="date" 
+                  stroke="#6b7280"
+                  style={{ fontSize: '12px' }}
+                />
+                <YAxis 
+                  stroke="#6b7280"
+                  style={{ fontSize: '12px' }}
+                />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'white', 
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px'
+                  }}
+                  formatter={(value: number, name: string) => {
+                    if (name === 'amount') return [formatCurrency(value), 'Revenue']
+                    return [value, 'Orders']
+                  }}
+                />
+                <Legend />
+                <Area 
+                  type="monotone" 
+                  dataKey="amount" 
+                  stroke="#3b82f6" 
+                  fillOpacity={1} 
+                  fill="url(#colorAmount)"
+                  name="Revenue"
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="count" 
+                  stroke="#10b981" 
+                  fillOpacity={1} 
+                  fill="url(#colorCount)"
+                  name="Orders"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Sales by Channel Pie Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Store className="h-5 w-5" />
+              Sales by Channel
+            </CardTitle>
+            <CardDescription>Distribution across channels</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: 'POS', value: 65, color: '#10b981' },
+                    { name: 'Online', value: 25, color: '#3b82f6' },
+                    { name: 'Wholesale', value: 10, color: '#f59e0b' }
+                  ]}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={(entry: { name?: string; percent?: number }) => `${entry.name ?? ''}: ${Math.round((entry.percent ?? 0) * 100)}%`}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {[
+                    { name: 'POS', value: 65, color: '#10b981' },
+                    { name: 'Online', value: 25, color: '#3b82f6' },
+                    { name: 'Wholesale', value: 10, color: '#f59e0b' }
+                  ].map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  formatter={(value: number) => [`${value}%`, 'Share']}
+                  contentStyle={{ 
+                    backgroundColor: 'white', 
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px'
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="flex flex-col gap-2 mt-4">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                  <span>POS</span>
+                </div>
+                <span className="font-medium">65%</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                  <span>Online</span>
+                </div>
+                <span className="font-medium">25%</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-amber-500"></div>
+                  <span>Wholesale</span>
+                </div>
+                <span className="font-medium">10%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Charts and Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Sales */}
@@ -461,6 +619,86 @@ export default function AdminDashboard() {
             <Button variant="outline" className="w-full mt-4">
               <Eye className="h-4 w-4 mr-2" />
               View All Reports
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Low Stock Alerts & Activity Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Low Stock Alerts */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-orange-500" />
+              Low Stock Alerts
+            </CardTitle>
+            <CardDescription>Items requiring immediate attention</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {[
+                { name: 'iPhone 15 Pro 256GB', sku: 'IPH15P-256', stock: 2, reorder: 10, category: 'Mobile' },
+                { name: 'MacBook Air M3', sku: 'MAC-AIR-M3', stock: 1, reorder: 5, category: 'Laptops' },
+                { name: 'AirPods Pro 2nd Gen', sku: 'APP-2GEN', stock: 3, reorder: 15, category: 'Accessories' },
+              ].map((item, index) => (
+                <div key={index} className="flex items-center justify-between p-3 border border-orange-200 bg-orange-50 rounded-lg">
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">{item.name}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-muted-foreground">SKU: {item.sku}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                        {item.category}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right ml-4">
+                    <p className="text-lg font-bold text-orange-600">{item.stock}</p>
+                    <p className="text-xs text-muted-foreground">Reorder: {item.reorder}</p>
+                    <Button size="sm" variant="outline" className="mt-2 h-7 text-xs">
+                      Create PO
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Button variant="outline" className="w-full mt-4">
+              <AlertTriangle className="h-4 w-4 mr-2" />
+              View All Alerts ({stats?.lowStock || 0})
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Recent Activity Feed */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              Recent Activity
+            </CardTitle>
+            <CardDescription>Latest system events and updates</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {[
+                { type: 'sale', icon: CheckCircle, color: 'text-green-500', text: 'Sale completed for ₹2,499.99', time: '2 mins ago' },
+                { type: 'order', icon: ShoppingBag, color: 'text-blue-500', text: 'New online order received', time: '5 mins ago' },
+                { type: 'stock', icon: Package, color: 'text-purple-500', text: 'Stock adjusted for iPhone 15', time: '12 mins ago' },
+                { type: 'transfer', icon: Truck, color: 'text-orange-500', text: 'Transfer initiated to Branch A', time: '18 mins ago' },
+                { type: 'payment', icon: CreditCard, color: 'text-indigo-500', text: 'Payment received via UPI', time: '25 mins ago' },
+              ].map((activity, index) => (
+                <div key={index} className="flex items-start gap-3 p-3 hover:bg-accent/50 rounded-lg transition-colors">
+                  <activity.icon className={`h-5 w-5 mt-0.5 ${activity.color}`} />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{activity.text}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{activity.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Button variant="outline" className="w-full mt-4">
+              <Eye className="h-4 w-4 mr-2" />
+              View All Activity
             </Button>
           </CardContent>
         </Card>
