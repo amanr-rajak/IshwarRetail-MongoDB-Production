@@ -111,11 +111,11 @@ const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
     }
 
     const isActive = (href: string) => {
-      return pathname === href || pathname.startsWith(href + '/')
+      return pathname === href || pathname?.startsWith(href + '/')
     }
 
     const isExpanded = (href: string) => {
-      return expandedItems.includes(href) || pathname.startsWith(href)
+      return expandedItems.includes(href) || (pathname?.startsWith(href) ?? false)
     }
 
     const NavLink = ({ item, level = 0 }: { item: NavItem; level?: number }) => {

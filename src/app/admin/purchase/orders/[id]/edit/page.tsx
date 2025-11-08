@@ -64,15 +64,23 @@ export default function EditPurchaseOrderPage() {
   const [selectedItemId, setSelectedItemId] = useState('')
   const [quantity, setQuantity] = useState('')
   const [unitPrice, setUnitPrice] = useState('')
+  const orderId = params?.id as string
 
   useEffect(() => {
-    fetchPurchaseOrder()
-    fetchItems()
-  }, [params.id])
+    if (!orderId) return
+    
+    const loadData = async () => {
+      await fetchPurchaseOrder()
+      await fetchItems()
+    }
+    
+    loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId])
 
   const fetchPurchaseOrder = async () => {
     try {
-      const response = await fetch(`/api/purchase/orders/${params.id}`)
+      const response = await fetch(`/api/purchase/orders/${orderId}`)
       if (response.ok) {
         const data = await response.json()
         setPurchaseOrder(data)
@@ -81,6 +89,7 @@ export default function EditPurchaseOrderPage() {
       }
     } catch (error) {
       toast.error('Error fetching purchase order')
+      console.error(error)
     } finally {
       setLoading(false)
     }
@@ -105,7 +114,7 @@ export default function EditPurchaseOrderPage() {
     }
 
     try {
-      const response = await fetch(`/api/purchase/orders/${params.id}/items`, {
+      const response = await fetch(`/api/purchase/orders/${orderId}/items`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -126,14 +135,14 @@ export default function EditPurchaseOrderPage() {
       } else {
         toast.error('Failed to add item')
       }
-    } catch (error) {
+    } catch {
       toast.error('Error adding item')
     }
   }
 
   const removeItem = async (itemId: string) => {
     try {
-      const response = await fetch(`/api/purchase/orders/${params.id}/items/${itemId}`, {
+      const response = await fetch(`/api/purchase/orders/${orderId}/items/${itemId}`, {
         method: 'DELETE',
       })
 
@@ -143,7 +152,7 @@ export default function EditPurchaseOrderPage() {
       } else {
         toast.error('Failed to remove item')
       }
-    } catch (error) {
+    } catch {
       toast.error('Error removing item')
     }
   }
@@ -151,7 +160,7 @@ export default function EditPurchaseOrderPage() {
   const updateStatus = async (newStatus: string) => {
     setSaving(true)
     try {
-      const response = await fetch(`/api/purchase/orders/${params.id}`, {
+      const response = await fetch(`/api/purchase/orders/${orderId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -167,7 +176,7 @@ export default function EditPurchaseOrderPage() {
       } else {
         toast.error('Failed to update status')
       }
-    } catch (error) {
+    } catch {
       toast.error('Error updating status')
     } finally {
       setSaving(false)

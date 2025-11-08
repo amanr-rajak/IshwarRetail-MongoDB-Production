@@ -153,11 +153,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   const isActive = (href: string) => {
-    return pathname === href || pathname.startsWith(href + '/')
+    return pathname === href || pathname?.startsWith(href + '/')
   }
 
   const isExpanded = (href: string) => {
-    return expandedItems.includes(href) || pathname.startsWith(href)
+    return expandedItems.includes(href) || (pathname?.startsWith(href) ?? false)
   }
 
   const NavLink = ({ item, level = 0 }: { item: NavItem; level?: number }) => {
@@ -287,7 +287,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <h2 className="text-lg font-semibold text-gray-800">
-              {pathname.split('/').pop()?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Admin'}
+              {pathname?.split('/').pop()?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Admin'}
             </h2>
           </div>
           

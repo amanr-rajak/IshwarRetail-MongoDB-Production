@@ -120,9 +120,5 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Disable body parsing for webhooks (we need raw body for signature verification)
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-}
+// Note: For Next.js App Router, body parsing configuration is handled differently
+// Raw body access is available via request.arrayBuffer() or request.text()
