@@ -256,7 +256,7 @@ export default function SalesOrdersPage() {
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Status</SelectItem>
+                  <SelectItem value="ALL">All Status</SelectItem>
                   <SelectItem value="DRAFT">Draft</SelectItem>
                   <SelectItem value="CONFIRMED">Confirmed</SelectItem>
                   <SelectItem value="SHIPPED">Shipped</SelectItem>
@@ -275,7 +275,7 @@ export default function SalesOrdersPage() {
                   <SelectValue placeholder="All Payments" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Payments</SelectItem>
+                  <SelectItem value="ALL_PAYMENTS">All Payments</SelectItem>
                   <SelectItem value="PENDING">Pending</SelectItem>
                   <SelectItem value="PARTIAL">Partial</SelectItem>
                   <SelectItem value="PAID">Paid</SelectItem>
@@ -293,7 +293,7 @@ export default function SalesOrdersPage() {
                   <SelectValue placeholder="All Channels" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Channels</SelectItem>
+                  <SelectItem value="ALL_CHANNELS">All Channels</SelectItem>
                   <SelectItem value="POS">POS</SelectItem>
                   <SelectItem value="ONLINE">Online</SelectItem>
                   <SelectItem value="WHOLESALE">Wholesale</SelectItem>

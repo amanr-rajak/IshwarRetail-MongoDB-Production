@@ -22,8 +22,10 @@ export async function GET(request: NextRequest) {
         item: {
           select: {
             id: true,
-            sku: true,
-            name: true
+            name: true,
+            barcode: true,
+            description: true,
+            brand: { select: { id: true, name: true } }
           }
         },
         toStore: {
@@ -78,7 +80,9 @@ export async function POST(request: NextRequest) {
             select: {
               costPrice: true,
               name: true,
-              sku: true
+              barcode: true,
+              description: true,
+              brand: { select: { id: true, name: true } }
             }
           }
         }

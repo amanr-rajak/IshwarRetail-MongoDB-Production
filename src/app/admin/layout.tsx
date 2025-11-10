@@ -20,7 +20,22 @@ import {
   Settings,
   AlertCircle,
   ClipboardList,
-  BarChart
+  BarChart,
+  Tag,
+  Layers,
+  Building2,
+  Truck,
+  Receipt,
+  PackageCheck,
+  PackageMinus,
+  ClipboardCheck,
+  TrendingUp,
+  Store,
+  UserCheck,
+  ShoppingBag,
+  CreditCard,
+  Repeat,
+  FileBarChart
 } from "lucide-react"
 
 interface NavItem {
@@ -44,10 +59,23 @@ const navigation: NavItem[] = [
     icon: Package,
     children: [
       { title: "Items", href: "/admin/master/items", icon: Package, permission: "items:view" },
-      { title: "Categories", href: "/admin/master/categories", icon: Boxes, permission: "items:view" },
-      { title: "Brands", href: "/admin/master/brands", icon: FileText, permission: "items:view" },
+      { title: "Categories", href: "/admin/master/categories", icon: Layers, permission: "items:view" },
+      { title: "Brands", href: "/admin/master/brands", icon: Tag, permission: "items:view" },
       { title: "Customers", href: "/admin/master/customers", icon: Users, permission: "customers:view" },
-      { title: "Vendors", href: "/admin/master/vendors", icon: Building, permission: "vendors:view" }
+      { title: "Vendors", href: "/admin/master/vendors", icon: Building, permission: "vendors:view" },
+      { title: "Stores", href: "/admin/master/stores", icon: Store, permission: "stores:view" },
+    ]
+  },
+  {
+    title: "Purchase",
+    href: "/admin/purchase",
+    icon: ShoppingCart,
+    permission: "purchase:view",
+    children: [
+      { title: "Purchase Orders", href: "/admin/purchase/orders", icon: FileText, permission: "purchase:view" },
+      { title: "Purchase Invoices", href: "/admin/purchase/invoices", icon: Receipt, permission: "purchase:view" },
+      { title: "Goods Receipt (GRN)", href: "/admin/purchase/grn", icon: PackageCheck, permission: "purchase:view" },
+      { title: "Purchase Returns", href: "/admin/purchase/returns", icon: PackageMinus, permission: "purchase:view" },
     ]
   },
   {
@@ -57,47 +85,64 @@ const navigation: NavItem[] = [
     permission: "inventory:view",
     children: [
       { title: "Stock Overview", href: "/admin/inventory", icon: Boxes, permission: "inventory:view" },
-      { title: "Stock Transfers", href: "/admin/inventory/transfers", icon: Package, permission: "inventory:transfer" },
+      { title: "Stock Movements", href: "/admin/inventory/movements", icon: Repeat, permission: "inventory:view" },
+      { title: "Stock Transfers", href: "/admin/inventory/transfers", icon: Truck, permission: "inventory:transfer" },
       { title: "Stock Adjustments", href: "/admin/inventory/adjustments", icon: Settings, permission: "inventory:adjust" },
       { title: "Batch & Serial", href: "/admin/inventory/batch-serial", icon: FileText, permission: "inventory:view" },
       { title: "Stock Alerts", href: "/admin/inventory/alerts", icon: AlertCircle, permission: "inventory:view" },
       { title: "Physical Audit", href: "/admin/inventory/audit", icon: ClipboardList, permission: "inventory:view" },
-      { title: "Reports", href: "/admin/inventory/reports", icon: BarChart, permission: "reports:view" }
-    ]
-  },
-  {
-    title: "Purchase",
-    href: "/admin/purchase/orders",
-    icon: ShoppingCart,
-    permission: "purchase:view",
-    children: [
-      { title: "Purchase Orders", href: "/admin/purchase/orders", icon: FileText, permission: "purchase:view" },
-      { title: "Goods Receipt", href: "/admin/purchase/grn", icon: Package, permission: "purchase:view" }
+      { title: "Inventory Reports", href: "/admin/inventory/reports", icon: FileBarChart, permission: "reports:view" }
     ]
   },
   {
     title: "Sales",
-    href: "/admin/sales/orders",
-    icon: ShoppingCart,
-    permission: "sales:view"
-    // TODO: Add sub-modules when ready
-    // children: [
-    //   { title: "Orders", href: "/admin/sales/orders", icon: FileText, permission: "sales:view" },
-    //   { title: "Returns", href: "/admin/sales/returns", icon: Package, permission: "sales:view" },
-    //   { title: "Invoices", href: "/admin/sales/invoices", icon: FileText, permission: "sales:view" }
-    // ]
+    href: "/admin/sales",
+    icon: ShoppingBag,
+    permission: "sales:view",
+    children: [
+      { title: "Sales Orders", href: "/admin/sales/orders", icon: FileText, permission: "sales:view" },
+      { title: "Invoices", href: "/admin/sales/invoices", icon: Receipt, permission: "sales:view" },
+      { title: "Sales Returns", href: "/admin/sales/returns", icon: PackageMinus, permission: "sales:view" },
+      { title: "Quotations", href: "/admin/sales/quotations", icon: ClipboardCheck, permission: "sales:view" },
+    ]
+  },
+  {
+    title: "CRM",
+    href: "/admin/crm",
+    icon: UserCheck,
+    permission: "customers:view",
+    children: [
+      { title: "Customers", href: "/admin/master/customers", icon: Users, permission: "customers:view" },
+      { title: "Loyalty Programs", href: "/admin/crm/loyalty", icon: CreditCard, permission: "customers:view" },
+      { title: "Customer Analytics", href: "/admin/crm/analytics", icon: TrendingUp, permission: "reports:view" },
+    ]
   },
   {
     title: "Reports",
     href: "/admin/reports", 
-    icon: FileText,
-    permission: "reports:view"
+    icon: BarChart,
+    permission: "reports:view",
+    children: [
+      { title: "Sales Reports", href: "/admin/reports/sales", icon: TrendingUp, permission: "reports:view" },
+      { title: "Purchase Reports", href: "/admin/reports/purchase", icon: ShoppingCart, permission: "reports:view" },
+      { title: "Inventory Reports", href: "/admin/reports/inventory", icon: Boxes, permission: "reports:view" },
+      { title: "Financial Reports", href: "/admin/reports/financial", icon: CreditCard, permission: "reports:view" },
+      { title: "Customer Reports", href: "/admin/reports/customers", icon: Users, permission: "reports:view" },
+    ]
   },
   {
     title: "Settings",
     href: "/admin/settings",
     icon: Settings,
-    permission: "settings:manage"
+    permission: "settings:manage",
+    children: [
+      { title: "Company Profile", href: "/admin/settings/company", icon: Building2, permission: "settings:manage" },
+      { title: "Users & Roles", href: "/admin/settings/users", icon: Users, permission: "users:manage" },
+      { title: "Stores", href: "/admin/settings/stores", icon: Store, permission: "settings:manage" },
+      { title: "Payment Gateways", href: "/admin/settings/payments", icon: CreditCard, permission: "settings:manage" },
+      { title: "Tax Configuration", href: "/admin/settings/taxes", icon: Receipt, permission: "settings:manage" },
+      { title: "System Settings", href: "/admin/settings/system", icon: Settings, permission: "settings:manage" },
+    ]
   }
 ]
 

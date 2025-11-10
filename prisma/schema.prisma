@@ -113,9 +113,12 @@ model Store {
   purchaseInvoiceItems PurchaseInvoiceItem[] @relation("PurchaseInvoiceStore")
   stockMovementsFrom StockMovement[] @relation("StockMovementFrom")
   stockMovementsTo StockMovement[] @relation("StockMovementTo")
+  discountUsage DiscountUsage[]
+  couponUsage   CouponUsage[]
   serialNumbers SerialNumber[] @relation("SerialStore")
   stockThresholds StockThreshold[] @relation("StoreThresholds")
   audits PhysicalStockAudit[] @relation("AuditStore")
+  stockReservations StockReservation[]
   
   @@map("stores")
 }
@@ -138,7 +141,6 @@ enum StoreStatus {
 
 model Item {
   id          String   @id @default(cuid())
-  sku         String   @unique
   name        String
   description String?
   
@@ -193,7 +195,16 @@ model Item {
   serialNumbers SerialNumber[] @relation("ItemSerials")
   stockThresholds StockThreshold[] @relation("ItemThresholds")
   physicalCounts PhysicalStockCount[] @relation("CountItems")
+  stockReservations StockReservation[]
   
+  @@index([barcode])
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([name])
+  @@index([categoryId, isActive])
+  @@index([brandId, isActive])
+  @@index([isActive, createdAt])
   @@map("items")
 }
 
@@ -218,6 +229,11 @@ model Category {
   
   items       Item[]
   
+  @@index([slug])
+  @@index([parentId])
+  @@index([isActive])
+  @@index([sortOrder])
+  @@index([parentId, sortOrder])
   @@map("categories")
 }
 
@@ -233,7 +249,10 @@ model Brand {
   updatedAt   DateTime @updatedAt
   
   items       Item[]
+  purchaseInvoiceItems PurchaseInvoiceItem[] @relation("PurchaseInvoiceBrand")
   
+  @@index([name])
+  @@index([isActive])
   @@map("brands")
 }
 
@@ -293,6 +312,8 @@ model Customer {
   sales        Sale[]
   loyaltyTransactions LoyaltyTransaction[]
   serialNumbers SerialNumber[] @relation("CustomerSerials")
+  discountUsage DiscountUsage[]
+  couponUsage   CouponUsage[]
   
   @@map("customers")
 }
@@ -503,6 +524,49 @@ enum StockMovementType {
   ADJUSTMENT
 }
 
+model StockReservation {
+  id          String @id @default(cuid())
+  
+  itemId      String
+  item        Item   @relation(fields: [itemId], references: [id])
+  storeId     String
+  store       Store  @relation(fields: [storeId], references: [id])
+  
+  quantity    Decimal
+  unitPrice   Decimal?
+  
+  // Reservation details
+  reservedBy  String? // User ID who reserved the stock
+  reason      String? // SALE, QUOTE, etc.
+  referenceType String? // Sale type or document type
+  referenceId String? // Sale ID or document ID
+  saleId      String? // Specific sale ID for easier querying
+  
+  // Timing
+  reservedAt  DateTime @default(now())
+  expiresAt   DateTime
+  
+  // Status
+  status      ReservationStatus @default(ACTIVE)
+  
+  // Fulfillment
+  consumedAt  DateTime?
+  consumedBy  String?
+  
+  // Cancellation
+  cancelledAt DateTime?
+  cancelledBy String?
+  
+  @@map("stock_reservations")
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CONSUMED
+  EXPIRED
+  CANCELLED
+}
+
 // ==========================================
 // PURCHASE MANAGEMENT MODELS
 // ==========================================
@@ -639,6 +703,7 @@ model PurchaseInvoice {
   createdBy         String?
   
   items             PurchaseInvoiceItem[]
+  amendments        PurchaseInvoiceAmendment[]
   
   @@map("purchase_invoices")
 }
@@ -652,10 +717,13 @@ model PurchaseInvoiceItem {
   item                Item @relation("PurchaseInvoiceItems", fields: [itemId], references: [id])
   storeId             String
   store               Store @relation("PurchaseInvoiceStore", fields: [storeId], references: [id])
+  brandId             String?
+  brand               Brand? @relation("PurchaseInvoiceBrand", fields: [brandId], references: [id])
   
   quantity            Decimal
   rate                Decimal
   mrp                 Decimal
+  size                String?
   
   // Discount fields
   discount1           Decimal @default(0)
@@ -672,6 +740,74 @@ model PurchaseInvoiceItem {
   total               Decimal
   
   @@map("purchase_invoice_items")
+}
+
+// ==========================================
+// PURCHASE INVOICE AMENDMENT MODELS
+// ==========================================
+
+model PurchaseInvoiceAmendment {
+  id                    String @id @default(cuid())
+  
+  // Original invoice reference
+  purchaseInvoiceId     String
+  purchaseInvoice       PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id])
+  
+  // Amendment details
+  amendmentNo           Int // Sequential amendment number (1, 2, 3...)
+  amendmentType         AmendmentType
+  reason                String
+  description           String?
+  
+  // Status tracking
+  status                AmendmentStatus @default(DRAFT)
+  
+  // Original values (JSON for flexibility)
+  originalData          Json
+  
+  // Changed values (JSON for flexibility) 
+  amendedData           Json
+  
+  // Amounts impact
+  originalTotal         Decimal
+  amendedTotal          Decimal
+  amountDifference      Decimal // amendedTotal - originalTotal
+  
+  // Approval workflow
+  requestedBy           String
+  requestedAt           DateTime @default(now())
+  approvedBy            String?
+  approvedAt            DateTime?
+  rejectedBy            String?
+  rejectedAt            DateTime?
+  rejectionReason       String?
+  
+  // Audit
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  @@map("purchase_invoice_amendments")
+}
+
+enum AmendmentType {
+  QUANTITY_CHANGE
+  RATE_CHANGE
+  DISCOUNT_CHANGE
+  TAX_CHANGE
+  ITEM_ADDITION
+  ITEM_REMOVAL
+  VENDOR_CHANGE
+  DATE_CHANGE
+  OTHER
+}
+
+enum AmendmentStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  APPLIED
+  CANCELLED
 }
 
 // ==========================================
@@ -718,6 +854,8 @@ model Sale {
   
   items       SaleItem[]
   payments    Payment[]
+  discountUsage DiscountUsage[]
+  couponUsage   CouponUsage[]
   
   @@map("sales")
 }
@@ -759,6 +897,9 @@ model SaleItem {
   discountAmount  Decimal @default(0) 
   taxAmount   Decimal @default(0) 
   total       Decimal 
+  
+  // Applied discounts
+  appliedDiscounts Discount[] @relation("AppliedDiscounts")
   
   @@map("sale_items")
 }
@@ -1079,3 +1220,331 @@ model PhysicalStockCount {
   
   @@map("physical_stock_counts")
 }
+
+// ==========================================
+// REPORTING & ANALYTICS MODELS
+// ==========================================
+
+model ReportConfig {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  
+  // Data source configuration
+  dataSource      String   // 'sales', 'items', 'inventory', 'customers', 'purchase', 'custom'
+  customQuery     String?
+  
+  // Report structure
+  parameters      Json?    // Array of report parameters
+  columns         Json     // Array of column definitions
+  filters         Json?    // Array of filters
+  groupBy         Json?    // Grouping configuration
+  orderBy         Json?    // Sorting configuration
+  limit           Int?
+  
+  // Visualization
+  chartType       String?  // 'line', 'bar', 'pie', 'area', 'scatter', 'table', 'metric'
+  chartConfig     Json?    // Chart-specific configuration
+  
+  // Settings
+  refreshInterval Int?     // Auto-refresh in seconds
+  isPublic        Boolean  @default(false)
+  
+  // Audit
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  createdBy       String
+  
+  // Relations
+  executions      ReportExecution[]
+  schedules       ReportSchedule[]
+  
+  @@map("report_configs")
+}
+
+model ReportExecution {
+  id              String   @id @default(cuid())
+  
+  reportId        String
+  report          ReportConfig @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  parameters      Json     // Parameter values used
+  executedAt      DateTime @default(now())
+  executedBy      String
+  
+  executionTime   Int      // Milliseconds
+  rowCount        Int
+  status          String   // 'SUCCESS', 'FAILED'
+  error           String?
+  
+  @@map("report_executions")
+  @@index([reportId, executedAt])
+}
+
+model ReportSchedule {
+  id              String   @id @default(cuid())
+  
+  reportId        String
+  report          ReportConfig @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  name            String
+  cronExpression  String   // e.g., '0 9 * * 1' for every Monday at 9 AM
+  parameters      Json     // Default parameters
+  
+  recipients      Json     // Array of email addresses
+  format          String   // 'PDF', 'EXCEL', 'CSV'
+  
+  isActive        Boolean  @default(true)
+  lastRunAt       DateTime?
+  nextRunAt       DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  createdBy       String
+  
+  @@map("report_schedules")
+}
+
+model DashboardWidget {
+  id              String   @id @default(cuid())
+  
+  userId          String
+  name            String
+  type            String   // 'metric', 'chart', 'table', 'report'
+  
+  // Configuration
+  reportId        String?
+  config          Json     // Widget-specific configuration
+  
+  // Layout
+  position        Json     // { x, y, w, h }
+  
+  // Settings
+  refreshInterval Int?     // Auto-refresh in seconds
+  isVisible       Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@map("dashboard_widgets")
+  @@index([userId])
+}
+
+// ==========================================
+// DISCOUNT & OFFERS SYSTEM
+// ==========================================
+
+model Discount {
+  id            String      @id @default(cuid())
+  name          String
+  description   String?
+  code          String?     @unique // Optional promo code
+  
+  // Discount Type
+  type          DiscountType
+  
+  // Discount Values
+  percentageOff Decimal? // For percentage discounts
+  fixedAmountOff Decimal? // For fixed amount discounts
+  
+  // Buy X Get Y Offers (10+1 offers)
+  buyQuantity   Int?        // Buy X items
+  getQuantity   Int?        // Get Y items free
+  
+  // Conditions
+  minOrderAmount Decimal? // Minimum order value
+  maxDiscount   Decimal? // Maximum discount amount
+  
+  // Applicability
+  applicableToItems Json?   // Array of item IDs
+  applicableToCategories Json? // Array of category IDs
+  applicableToStores Json?  // Array of store IDs
+  
+  // Usage Limits
+  maxUsageCount Int?       // Total usage limit
+  usagePerCustomer Int?    // Per customer usage limit
+  currentUsage  Int        @default(0) // Current usage count
+  
+  // Validity
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean     @default(true)
+  
+  // Priority (higher number = higher priority)
+  priority      Int         @default(0)
+  
+  // Audit
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  createdBy     String?
+  updatedBy     String?
+  
+  // Relations
+  usageHistory  DiscountUsage[]
+  saleItems     SaleItem[]  @relation("AppliedDiscounts")
+  coupons       Coupon[]
+  offers        Offer[]
+  
+  @@map("discounts")
+  @@index([code])
+  @@index([type])
+  @@index([startDate, endDate])
+}
+
+enum DiscountType {
+  PERCENTAGE        // 10% off
+  FIXED_AMOUNT     // ₹100 off
+  BUY_X_GET_Y      // Buy 10 Get 1 Free
+  BULK_QUANTITY    // 5% off on 10+ items
+  FREE_SHIPPING    // Free delivery
+  COMBO_OFFER      // Special combo pricing
+}
+
+model Coupon {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  name          String
+  description   String?
+  
+  // Discount Details
+  discountId    String
+  discount      Discount    @relation(fields: [discountId], references: [id])
+  
+  // Usage Tracking
+  isOneTimeUse  Boolean     @default(true)
+  maxUsage      Int         @default(1)
+  currentUsage  Int         @default(0)
+  usedBy        Json?       // Array of customer IDs who used it
+  
+  // Validity
+  expiryDate    DateTime
+  isActive      Boolean     @default(true)
+  
+  // Generation Info
+  generatedFor  String?     // Customer ID if personal coupon
+  campaignId    String?     // Marketing campaign reference
+  
+  // Audit
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  createdBy     String?
+  
+  // Relations
+  usageHistory  CouponUsage[]
+  
+  @@map("coupons")
+  @@index([code])
+  @@index([expiryDate])
+  @@index([generatedFor])
+}
+
+model DiscountUsage {
+  id          String    @id @default(cuid())
+  
+  discountId  String
+  discount    Discount  @relation(fields: [discountId], references: [id])
+  
+  saleId      String?
+  sale        Sale?     @relation(fields: [saleId], references: [id])
+  
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  
+  // Usage Details
+  discountAmount Decimal
+  originalAmount Decimal
+  finalAmount    Decimal
+  
+  // Context
+  storeId     String?
+  store       Store?    @relation(fields: [storeId], references: [id])
+  channel     String?   // POS, ONLINE, etc.
+  
+  usedAt      DateTime  @default(now())
+  
+  @@map("discount_usage")
+  @@index([discountId])
+  @@index([customerId])
+  @@index([usedAt])
+}
+
+model CouponUsage {
+  id         String   @id @default(cuid())
+  
+  couponId   String
+  coupon     Coupon   @relation(fields: [couponId], references: [id])
+  
+  saleId     String?
+  sale       Sale?    @relation(fields: [saleId], references: [id])
+  
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  
+  // Usage Details
+  discountAmount Decimal
+  
+  // Context
+  storeId    String?
+  store      Store?   @relation(fields: [storeId], references: [id])
+  
+  usedAt     DateTime @default(now())
+  
+  @@map("coupon_usage")
+  @@index([couponId])
+  @@index([customerId])
+  @@index([usedAt])
+}
+
+model Offer {
+  id            String     @id @default(cuid())
+  title         String
+  description   String?
+  imageUrl      String?
+  
+  // Offer Type
+  type          OfferType
+  
+  // Display & Marketing
+  bannerText    String?    // "Buy 10 Get 1 FREE!"
+  termsConditions String?
+  
+  // Linked Discount
+  discountId    String?
+  discount      Discount?  @relation(fields: [discountId], references: [id])
+  
+  // Visibility
+  isPublic      Boolean    @default(true) // Show to all customers
+  targetCustomers Json?    // Specific customer groups
+  
+  // Validity
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean    @default(true)
+  
+  // Display Priority
+  priority      Int        @default(0)
+  
+  // Tracking
+  viewCount     Int        @default(0)
+  useCount      Int        @default(0)
+  
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  createdBy     String?
+  
+  @@map("offers")
+  @@index([type])
+  @@index([startDate, endDate])
+  @@index([isActive, isPublic])
+}
+
+enum OfferType {
+  BUY_X_GET_Y     // 10+1 offers
+  PERCENTAGE_OFF  // % discount
+  FIXED_OFF       // Fixed amount off
+  COMBO_DEAL      // Bundle offers
+  SEASONAL        // Festival/seasonal offers
+  CLEARANCE       // Stock clearance
+  LOYALTY_BONUS   // Extra loyalty points
+}
+

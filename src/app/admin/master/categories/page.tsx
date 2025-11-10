@@ -9,9 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { toast } from "sonner"
-import { Search, Plus, Edit, Trash2, FolderTree, Folder, FolderOpen } from "lucide-react"
+import { Search, Plus, Edit, Trash2, FolderTree, ChevronRight, ChevronDown, Folder, Package } from "lucide-react"
 
 interface Category {
   id: string
@@ -22,6 +21,7 @@ interface Category {
   isActive: boolean
   parentId?: string
   parent?: { name: string }
+  children?: Category[]
   _count?: { 
     items: number
     children: number
@@ -47,9 +47,150 @@ const initialFormData: CategoryFormData = {
   isActive: true
 }
 
+// Recursive Tree Node Component
+function CategoryTreeNode({ 
+  category, 
+  level = 0, 
+  onEdit, 
+  onDelete,
+  searchTerm = ""
+}: { 
+  category: Category
+  level?: number
+  onEdit: (cat: Category) => void
+  onDelete: (cat: Category) => void
+  searchTerm?: string
+}) {
+  const [isExpanded, setIsExpanded] = useState(level < 2) // Auto-expand first 2 levels
+  const hasChildren = category.children && category.children.length > 0
+  
+  // Filter logic for search
+  const matchesSearch = searchTerm === "" || 
+    category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    category.description?.toLowerCase().includes(searchTerm.toLowerCase())
+
+  const hasMatchingChildren = category.children?.some(child => 
+    child.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    child.description?.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  if (!matchesSearch && !hasMatchingChildren) return null
+
+  return (
+    <div className="w-full">
+      <div 
+        className={`flex items-center gap-2 py-2 px-3 rounded-md hover:bg-gray-50 transition-colors ${
+          level === 0 ? 'bg-blue-50' : 
+          level === 1 ? 'bg-green-50' : 
+          level === 2 ? 'bg-yellow-50' : 
+          'bg-gray-50'
+        }`}
+        style={{ marginLeft: `${level * 24}px` }}
+      >
+        {/* Expand/Collapse Button */}
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="p-1 hover:bg-gray-200 rounded"
+          disabled={!hasChildren}
+        >
+          {hasChildren ? (
+            isExpanded ? (
+              <ChevronDown className="h-4 w-4 text-gray-600" />
+            ) : (
+              <ChevronRight className="h-4 w-4 text-gray-600" />
+            )
+          ) : (
+            <div className="w-4 h-4" />
+          )}
+        </button>
+
+        {/* Icon */}
+        {hasChildren ? (
+          <Folder className={`h-5 w-5 ${
+            level === 0 ? 'text-blue-600' : 
+            level === 1 ? 'text-green-600' : 
+            level === 2 ? 'text-yellow-600' : 
+            'text-orange-600'
+          }`} />
+        ) : (
+          <Package className="h-4 w-4 text-gray-500" />
+        )}
+
+        {/* Category Info */}
+        <div className="flex-1 flex items-center gap-3">
+          <span className="font-medium text-gray-900">{category.name}</span>
+          {category.description && (
+            <span className="text-sm text-gray-500 truncate max-w-xs">
+              {category.description}
+            </span>
+          )}
+        </div>
+
+        {/* Stats */}
+        <div className="flex items-center gap-2">
+          {category._count?.items !== undefined && category._count.items > 0 && (
+            <Badge variant="secondary" className="text-xs">
+              {category._count.items} items
+            </Badge>
+          )}
+          {category._count?.children !== undefined && category._count.children > 0 && (
+            <Badge variant="outline" className="text-xs">
+              {category._count.children} sub
+            </Badge>
+          )}
+          <Badge variant={category.isActive ? "default" : "secondary"}>
+            {category.isActive ? "Active" : "Inactive"}
+          </Badge>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation()
+              onEdit(category)
+            }}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete(category)
+            }}
+          >
+            <Trash2 className="h-4 w-4 text-red-600" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Children */}
+      {isExpanded && hasChildren && (
+        <div className="mt-1">
+          {category.children?.map((child) => (
+            <CategoryTreeNode
+              key={child.id}
+              category={child}
+              level={level + 1}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              searchTerm={searchTerm}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([])
-  const [parentCategories, setParentCategories] = useState<Category[]>([])
+  const [treeData, setTreeData] = useState<Category[]>([])
+  const [allCategories, setAllCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -58,7 +199,7 @@ export default function CategoriesPage() {
 
   useEffect(() => {
     fetchCategories()
-    fetchParentCategories()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const fetchCategories = async () => {
@@ -67,6 +208,8 @@ export default function CategoriesPage() {
       if (response.ok) {
         const data = await response.json()
         setCategories(data)
+        setAllCategories(data)
+        buildTree(data)
       }
     } catch (error) {
       console.error('Failed to fetch categories:', error)
@@ -76,16 +219,40 @@ export default function CategoriesPage() {
     }
   }
 
-  const fetchParentCategories = async () => {
-    try {
-      const response = await fetch('/api/master/categories')
-      if (response.ok) {
-        const data = await response.json()
-        setParentCategories(data.filter((cat: Category) => !cat.parentId))
+  const buildTree = (flatCategories: Category[]) => {
+    const categoryMap = new Map<string, Category>()
+    const rootCategories: Category[] = []
+
+    // Create a map of all categories with children array
+    flatCategories.forEach(cat => {
+      categoryMap.set(cat.id, { ...cat, children: [] })
+    })
+
+    // Build the tree structure
+    flatCategories.forEach(cat => {
+      const categoryNode = categoryMap.get(cat.id)!
+      if (cat.parentId) {
+        const parent = categoryMap.get(cat.parentId)
+        if (parent) {
+          parent.children?.push(categoryNode)
+        }
+      } else {
+        rootCategories.push(categoryNode)
       }
-    } catch (error) {
-      console.error('Failed to fetch parent categories:', error)
+    })
+
+    // Sort by sortOrder
+    const sortCategories = (cats: Category[]) => {
+      cats.sort((a, b) => a.sortOrder - b.sortOrder)
+      cats.forEach(cat => {
+        if (cat.children && cat.children.length > 0) {
+          sortCategories(cat.children)
+        }
+      })
     }
+
+    sortCategories(rootCategories)
+    setTreeData(rootCategories)
   }
 
   const generateSlug = (name: string) => {
@@ -123,7 +290,6 @@ export default function CategoriesPage() {
         setDialogOpen(false)
         resetForm()
         fetchCategories()
-        fetchParentCategories()
       } else {
         const errorData = await response.json()
         throw new Error(errorData.error || 'Failed to save category')
@@ -147,7 +313,7 @@ export default function CategoriesPage() {
   }
 
   const handleDelete = async (category: Category) => {
-    if (!confirm(`Are you sure you want to delete "${category.name}"?`)) return
+    if (!confirm(`Are you sure you want to delete "${category.name}"? This will also delete all subcategories.`)) return
 
     try {
       const response = await fetch(`/api/master/categories/${category.id}`, {
@@ -157,7 +323,6 @@ export default function CategoriesPage() {
       if (response.ok) {
         toast.success('Category deleted successfully')
         fetchCategories()
-        fetchParentCategories()
       } else {
         const errorData = await response.json()
         throw new Error(errorData.error || 'Failed to delete category')
@@ -172,111 +337,70 @@ export default function CategoriesPage() {
     setEditingCategory(null)
   }
 
-  const filteredCategories = categories.filter(category =>
-    category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    category.slug.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const handleNameChange = (name: string) => {
+    setFormData({
+      ...formData,
+      name,
+      slug: generateSlug(name)
+    })
+  }
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Categories</h1>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading categories...</p>
         </div>
-        <Card>
-          <CardContent className="p-6">
-            <div className="animate-pulse space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex space-x-4">
-                  <div className="h-4 bg-gray-200 rounded w-8"></div>
-                  <div className="h-4 bg-gray-200 rounded flex-1"></div>
-                  <div className="h-4 bg-gray-200 rounded w-24"></div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Categories</h1>
-          <p className="text-muted-foreground">
-            Organize your products into categories and subcategories
+          <p className="text-gray-600 mt-1">
+            Manage your product category hierarchy (4-level structure)
           </p>
         </div>
-
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={resetForm} className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+            <Button onClick={resetForm}>
+              <Plus className="mr-2 h-4 w-4" />
               Add Category
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>
                 {editingCategory ? 'Edit Category' : 'Add New Category'}
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <Label htmlFor="name">Category Name *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => {
-                    const name = e.target.value
-                    setFormData({
-                      ...formData, 
-                      name,
-                      slug: formData.slug || generateSlug(name)
-                    })
-                  }}
-                  required
-                  placeholder="Electronics, Clothing, etc."
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="slug">URL Slug *</Label>
-                <Input
-                  id="slug"
-                  value={formData.slug}
-                  onChange={(e) => setFormData({...formData, slug: e.target.value})}
-                  required
-                  placeholder="electronics, clothing, etc."
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Used in URLs. Auto-generated from name if left empty.
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="parentId">Parent Category</Label>
-                <Select 
-                  value={formData.parentId} 
-                  onValueChange={(value) => setFormData({...formData, parentId: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select parent category (optional)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">No Parent (Top Level)</SelectItem>
-                    {parentCategories
-                      .filter(cat => cat.id !== editingCategory?.id)
-                      .map(category => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="name">Category Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    required
+                    placeholder="e.g., Electronics"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="slug">Slug *</Label>
+                  <Input
+                    id="slug"
+                    value={formData.slug}
+                    onChange={(e) => setFormData({...formData, slug: e.target.value})}
+                    required
+                    placeholder="e.g., electronics"
+                  />
+                </div>
               </div>
 
               <div>
@@ -285,12 +409,32 @@ export default function CategoriesPage() {
                   id="description"
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  placeholder="Brief description of this category"
-                  rows={3}
+                  placeholder="Brief description of the category"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="parentId">Parent Category</Label>
+                  <Select
+                    value={formData.parentId}
+                    onValueChange={(value) => setFormData({...formData, parentId: value})}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select parent (optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ROOT">None (Root Level)</SelectItem>
+                      {allCategories
+                        .filter(cat => cat.id !== editingCategory?.id)
+                        .map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div>
                   <Label htmlFor="sortOrder">Sort Order</Label>
                   <Input
@@ -298,31 +442,33 @@ export default function CategoriesPage() {
                     type="number"
                     value={formData.sortOrder}
                     onChange={(e) => setFormData({...formData, sortOrder: e.target.value})}
-                    placeholder="0"
                   />
-                </div>
-                <div className="flex items-center space-x-2 mt-6">
-                  <input
-                    type="checkbox"
-                    id="isActive"
-                    checked={formData.isActive}
-                    onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
-                    className="rounded"
-                  />
-                  <Label htmlFor="isActive">Active</Label>
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-4 border-t">
-                <Button 
-                  type="button" 
-                  variant="outline" 
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="isActive"
+                  checked={formData.isActive}
+                  onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
+                  className="rounded"
+                />
+                <Label htmlFor="isActive" className="cursor-pointer">
+                  Active
+                </Label>
+              </div>
+
+              <div className="flex justify-end space-x-2">
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={() => setDialogOpen(false)}
                 >
                   Cancel
                 </Button>
                 <Button type="submit">
-                  {editingCategory ? 'Update Category' : 'Create Category'}
+                  {editingCategory ? 'Update' : 'Create'} Category
                 </Button>
               </div>
             </form>
@@ -330,174 +476,127 @@ export default function CategoriesPage() {
         </Dialog>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-4 gap-4">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Categories</p>
-                <p className="text-2xl font-bold">{categories.length}</p>
-              </div>
-              <FolderTree className="h-8 w-8 text-muted-foreground" />
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Categories
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{categories.length}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Root Categories (Level 1)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {categories.filter(c => !c.parentId).length}
             </div>
           </CardContent>
         </Card>
-
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Top Level</p>
-                <p className="text-2xl font-bold">
-                  {categories.filter(c => !c.parentId).length}
-                </p>
-              </div>
-              <Folder className="h-8 w-8 text-blue-600" />
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Active Categories
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {categories.filter(c => c.isActive).length}
             </div>
           </CardContent>
         </Card>
-
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Subcategories</p>
-                <p className="text-2xl font-bold">
-                  {categories.filter(c => c.parentId).length}
-                </p>
-              </div>
-              <FolderOpen className="h-8 w-8 text-orange-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Active Categories</p>
-                <p className="text-2xl font-bold">
-                  {categories.filter(c => c.isActive).length}
-                </p>
-              </div>
-              <Badge className="h-8 w-8 rounded-full flex items-center justify-center">
-                ✓
-              </Badge>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Items
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {categories.reduce((sum, cat) => sum + (cat._count?.items || 0), 0)}
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center space-x-2">
-            <Search className="h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search categories by name or slug..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {/* Search Bar */}
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search categories..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
 
-      {/* Categories Table */}
+      {/* Tree View */}
       <Card>
         <CardHeader>
-          <CardTitle>All Categories ({filteredCategories.length})</CardTitle>
+          <div className="flex items-center gap-2">
+            <FolderTree className="h-5 w-5 text-blue-600" />
+            <CardTitle>Category Hierarchy</CardTitle>
+          </div>
           <CardDescription>
-            Manage your product categories and their hierarchy
+            4-level structure: Company → Division → Section → Department
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Parent</TableHead>
-                  <TableHead>Statistics</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredCategories.map((category) => (
-                  <TableRow key={category.id}>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        {category.parentId ? (
-                          <Folder className="h-4 w-4 text-blue-600" />
-                        ) : (
-                          <FolderTree className="h-4 w-4 text-orange-600" />
-                        )}
-                        <div>
-                          <div className="font-medium">{category.name}</div>
-                          <div className="text-sm text-muted-foreground">{category.slug}</div>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {category.description || '-'}
-                    </TableCell>
-                    <TableCell>
-                      {category.parent?.name || '-'}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-4 text-sm">
-                        <span>{category._count?.items || 0} items</span>
-                        <span>{category._count?.children || 0} subcategories</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={category.isActive ? 'default' : 'secondary'}>
-                        {category.isActive ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end space-x-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEdit(category)}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDelete(category)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {filteredCategories.length === 0 && (
+          {treeData.length === 0 ? (
             <div className="text-center py-12">
-              <FolderTree className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No categories found</h3>
-              <p className="text-muted-foreground mb-4">
-                {searchTerm ? 'Try adjusting your search criteria' : 'Get started by creating your first category'}
-              </p>
-              {!searchTerm && (
-                <Button onClick={() => {resetForm(); setDialogOpen(true)}}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Category
-                </Button>
-              )}
+              <Folder className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-600">No categories found</p>
+              <Button onClick={() => setDialogOpen(true)} className="mt-4">
+                <Plus className="mr-2 h-4 w-4" />
+                Create First Category
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {treeData.map((rootCategory) => (
+                <CategoryTreeNode
+                  key={rootCategory.id}
+                  category={rootCategory}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  searchTerm={searchTerm}
+                />
+              ))}
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Legend */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-blue-50 border border-blue-200"></div>
+              <span>Level 1 (Company)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-green-50 border border-green-200"></div>
+              <span>Level 2 (Division)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-yellow-50 border border-yellow-200"></div>
+              <span>Level 3 (Section)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-gray-50 border border-gray-200"></div>
+              <span>Level 4 (Department)</span>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

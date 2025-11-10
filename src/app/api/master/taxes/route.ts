@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { serverCache, CacheKeys } from '@/lib/cache'
 
 export async function GET() {
   try {
@@ -9,6 +10,19 @@ export async function GET() {
     
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // Check cache first
+    const cacheKey = CacheKeys.TAXES
+    const cached = serverCache.get(cacheKey)
+    
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          'X-Cache': 'HIT',
+          'Cache-Control': 'public, max-age=300'
+        }
+      })
     }
 
     const taxes = await prisma.tax.findMany({
@@ -24,7 +38,15 @@ export async function GET() {
       }
     })
 
-    return NextResponse.json(taxes)
+    // Cache for 5 minutes (taxes change infrequently)
+    serverCache.set(cacheKey, taxes, 300)
+
+    return NextResponse.json(taxes, {
+      headers: {
+        'X-Cache': 'MISS',
+        'Cache-Control': 'public, max-age=300'
+      }
+    })
   } catch (error) {
     console.error('Taxes fetch error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -55,6 +77,9 @@ export async function POST(request: NextRequest) {
         isActive: data.isActive ?? true
       }
     })
+
+    // Invalidate cache
+    serverCache.invalidate(CacheKeys.TAXES)
 
     return NextResponse.json(tax, { status: 201 })
   } catch (error) {

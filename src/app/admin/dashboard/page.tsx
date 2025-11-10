@@ -25,7 +25,15 @@ import {
   ShoppingBag,
   Truck,
   Store,
-  CreditCard
+  CreditCard,
+  Building,
+  Boxes,
+  Receipt,
+  PackageCheck,
+  UserCheck,
+  Repeat,
+  AlertCircle,
+  Settings
 } from "lucide-react"
 import { 
   AreaChart, 
@@ -380,6 +388,153 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Quick Access Modules */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Layers className="h-5 w-5" />
+            Quick Access
+          </CardTitle>
+          <CardDescription>Navigate to key modules and workflows</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {/* Master Data */}
+            <Link href="/admin/master/items">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Package className="h-8 w-8 text-blue-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Items</h3>
+                <p className="text-xs text-muted-foreground">{stats?.totalItems} products</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/master/categories">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Layers className="h-8 w-8 text-purple-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Categories</h3>
+                <p className="text-xs text-muted-foreground">{stats?.categoriesCount} categories</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/master/customers">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Users className="h-8 w-8 text-green-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Customers</h3>
+                <p className="text-xs text-muted-foreground">{stats?.totalCustomers} customers</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/master/vendors">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Building className="h-8 w-8 text-orange-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Vendors</h3>
+                <p className="text-xs text-muted-foreground">{stats?.totalVendors} vendors</p>
+              </div>
+            </Link>
+
+            {/* Purchase */}
+            <Link href="/admin/purchase/orders">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <ShoppingCart className="h-8 w-8 text-indigo-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Purchase Orders</h3>
+                <p className="text-xs text-muted-foreground">{stats?.pendingOrders} pending</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/purchase/invoices">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Receipt className="h-8 w-8 text-pink-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Purchase Invoices</h3>
+                <p className="text-xs text-muted-foreground">{stats?.purchaseInvoices} this month</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/purchase/grn">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <PackageCheck className="h-8 w-8 text-teal-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Goods Receipt</h3>
+                <p className="text-xs text-muted-foreground">Receive stock</p>
+              </div>
+            </Link>
+
+            {/* Inventory */}
+            <Link href="/admin/inventory">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Boxes className="h-8 w-8 text-cyan-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Stock Overview</h3>
+                <p className="text-xs text-muted-foreground">
+                  {stats?.lowStock ? (
+                    <span className="text-orange-500">{stats.lowStock} low stock</span>
+                  ) : (
+                    'View inventory'
+                  )}
+                </p>
+              </div>
+            </Link>
+
+            <Link href="/admin/inventory/transfers">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Truck className="h-8 w-8 text-yellow-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Stock Transfers</h3>
+                <p className="text-xs text-muted-foreground">Inter-store</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/inventory/movements">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Repeat className="h-8 w-8 text-red-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Stock Movements</h3>
+                <p className="text-xs text-muted-foreground">Track changes</p>
+              </div>
+            </Link>
+
+            <Link href="/admin/inventory/alerts">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <AlertCircle className="h-8 w-8 text-red-600 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Stock Alerts</h3>
+                <p className="text-xs text-muted-foreground">Low stock alerts</p>
+              </div>
+            </Link>
+
+            {/* Sales */}
+            <Link href="/admin/sales/orders">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <ShoppingBag className="h-8 w-8 text-emerald-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Sales Orders</h3>
+                <p className="text-xs text-muted-foreground">{stats?.todaySales.count} today</p>
+              </div>
+            </Link>
+
+            {/* CRM */}
+            <Link href="/admin/crm/loyalty">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <UserCheck className="h-8 w-8 text-violet-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Loyalty Program</h3>
+                <p className="text-xs text-muted-foreground">Rewards & points</p>
+              </div>
+            </Link>
+
+            {/* Reports */}
+            <Link href="/admin/reports/sales">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <BarChart3 className="h-8 w-8 text-sky-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Reports</h3>
+                <p className="text-xs text-muted-foreground">Sales analytics</p>
+              </div>
+            </Link>
+
+            {/* Settings */}
+            <Link href="/admin/settings">
+              <div className="p-4 border rounded-lg hover:bg-accent hover:shadow-md transition-all cursor-pointer group">
+                <Settings className="h-8 w-8 text-gray-500 mb-2 group-hover:scale-110 transition-transform" />
+                <h3 className="font-semibold">Settings</h3>
+                <p className="text-xs text-muted-foreground">System config</p>
+              </div>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

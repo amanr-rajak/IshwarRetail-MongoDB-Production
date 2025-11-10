@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { serverCache, CacheKeys } from '@/lib/cache'
 
 export async function GET() {
   try {
@@ -9,6 +10,14 @@ export async function GET() {
     
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // Check cache first
+    const cached = serverCache.get(CacheKeys.BRANDS)
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: { 'X-Cache': 'HIT' }
+      })
     }
 
     const brands = await prisma.brand.findMany({
@@ -22,6 +31,13 @@ export async function GET() {
         website: true,
         isActive: true
       }
+    })
+
+    // Cache for 5 minutes
+    serverCache.set(CacheKeys.BRANDS, brands, 300000)
+
+    return NextResponse.json(brands, {
+      headers: { 'X-Cache': 'MISS' }
     })
 
     return NextResponse.json(brands)
@@ -64,6 +80,9 @@ export async function POST(request: NextRequest) {
         isActive: data.isActive ?? true
       }
     })
+
+    // Invalidate brands cache
+    serverCache.invalidate(CacheKeys.BRANDS)
 
     return NextResponse.json(brand, { status: 201 })
   } catch (error) {

@@ -5,7 +5,7 @@ import { authOptions } from '@/lib/auth'
 
 interface SyncSaleItem {
   itemId: string
-  sku: string
+  barcode?: string
   name: string
   quantity: number
   unitPrice: number
@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
               const newQuantity = Number(inventory.quantity) - item.quantity
               
               if (newQuantity < 0) {
-                console.warn(`⚠️  Negative inventory for item ${item.sku}: ${newQuantity}`)
+                console.warn(`⚠️  Negative inventory for item ${item.barcode || item.itemId}: ${newQuantity}`)
               }
 
               await tx.inventory.update({
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
                 data: { quantity: newQuantity }
               })
             } else {
-              console.warn(`⚠️  No inventory record found for item ${item.sku} at store ${sale.storeId}`)
+              console.warn(`⚠️  No inventory record found for item ${item.barcode || item.itemId} at store ${sale.storeId}`)
             }
 
             // Create stock movement

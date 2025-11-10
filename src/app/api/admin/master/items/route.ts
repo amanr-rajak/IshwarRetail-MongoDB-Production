@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
+import { serverCache, CacheKeys } from '@/lib/cache'
 
 const itemSchema = z.object({
   sku: z.string().min(1, 'SKU is required'),
@@ -34,7 +35,17 @@ export async function GET(request: NextRequest) {
     const categoryId = searchParams.get('categoryId')
     const status = searchParams.get('status')
 
-    const where: Record<string, any> = {}
+    interface WhereClause {
+      OR?: Array<{
+        name?: { contains: string; mode: 'insensitive' }
+        sku?: { contains: string; mode: 'insensitive' }
+        barcode?: { contains: string }
+      }>
+      categoryId?: string
+      isActive?: boolean
+    }
+
+    const where: WhereClause = {}
 
     if (search) {
       where.OR = [
@@ -54,10 +65,36 @@ export async function GET(request: NextRequest) {
       where.isActive = false
     }
 
+    // Try cache first for common queries
+    const cacheKey = `items:${page}:${limit}:${search || ''}:${categoryId || ''}:${status || ''}`
+    const cached = serverCache.get<{ items: unknown[]; pagination: unknown }>(cacheKey)
+    
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: { 'X-Cache': 'HIT' }
+      })
+    }
+
     const [items, total] = await Promise.all([
       prisma.item.findMany({
         where,
-        include: {
+        select: {
+          id: true,
+          sku: true,
+          name: true,
+          description: true,
+          barcode: true,
+          mrp: true,
+          sellingPrice: true,
+          costPrice: true,
+          isActive: true,
+          isOnline: true,
+          trackStock: true,
+          createdAt: true,
+          updatedAt: true,
+          categoryId: true,
+          brandId: true,
+          taxId: true,
           category: { select: { id: true, name: true } },
           brand: { select: { id: true, name: true } },
           tax: { select: { id: true, name: true, rate: true } }
@@ -69,7 +106,7 @@ export async function GET(request: NextRequest) {
       prisma.item.count({ where })
     ])
 
-    return NextResponse.json({
+    const result = {
       items,
       pagination: {
         page,
@@ -77,6 +114,13 @@ export async function GET(request: NextRequest) {
         total,
         pages: Math.ceil(total / limit)
       }
+    }
+
+    // Cache for 1 minute
+    serverCache.set(cacheKey, result, 60000)
+
+    return NextResponse.json(result, {
+      headers: { 'X-Cache': 'MISS' }
     })
   } catch (error) {
     console.error('Items fetch error:', error)
@@ -136,6 +180,9 @@ export async function POST(request: NextRequest) {
         newData: item
       }
     })
+
+    // Invalidate items cache
+    serverCache.invalidatePattern(/^items:/)
 
     return NextResponse.json(item, { status: 201 })
   } catch (error) {

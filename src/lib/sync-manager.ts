@@ -1,9 +1,38 @@
 import offlineStorage, { OfflineSale, OfflinePayment } from './offline-storage'
 
+export interface SyncResult {
+  success: boolean
+  salesSynced: number
+  paymentsSynced: number
+  errors: string[]
+  conflictsResolved: number
+  timestamp: Date
+}
+
+export interface SyncStats {
+  lastSync: Date | null
+  totalSyncAttempts: number
+  successfulSyncs: number
+  failedSyncs: number
+  totalItemsSynced: number
+  pendingItems: number
+}
+
 export class SyncManager {
   private syncInProgress = false
   private lastSyncTime: Date | null = null
   private syncInterval: NodeJS.Timeout | null = null
+  private retryQueue: Array<{ type: string; data: unknown; attempts: number; lastAttempt: Date }> = []
+  private maxRetries = 3
+  private baseRetryDelay = 1000 // 1 second
+  private syncStats: SyncStats = {
+    lastSync: null,
+    totalSyncAttempts: 0,
+    successfulSyncs: 0,
+    failedSyncs: 0,
+    totalItemsSynced: 0,
+    pendingItems: 0
+  }
 
   constructor() {
     // Listen for online/offline events
@@ -46,14 +75,17 @@ export class SyncManager {
     this.stopAutoSync()
   }
 
-  async syncPendingData(): Promise<{
-    salesSynced: number
-    paymentsSynced: number
-    errors: string[]
-  }> {
+  async syncPendingData(): Promise<SyncResult> {
     if (this.syncInProgress) {
       console.log('Sync already in progress')
-      return { salesSynced: 0, paymentsSynced: 0, errors: [] }
+      return {
+        success: false,
+        salesSynced: 0,
+        paymentsSynced: 0,
+        errors: ['Sync already in progress'],
+        conflictsResolved: 0,
+        timestamp: new Date()
+      }
     }
 
     this.syncInProgress = true
@@ -101,7 +133,26 @@ export class SyncManager {
       this.syncInProgress = false
     }
 
-    return { salesSynced, paymentsSynced, errors }
+    // Update stats
+    this.syncStats.totalSyncAttempts++
+    this.syncStats.totalItemsSynced += salesSynced + paymentsSynced
+    
+    const success = errors.length === 0
+    if (success) {
+      this.syncStats.successfulSyncs++
+      this.syncStats.lastSync = new Date()
+    } else {
+      this.syncStats.failedSyncs++
+    }
+
+    return {
+      success,
+      salesSynced,
+      paymentsSynced,
+      errors,
+      conflictsResolved: 0, // TODO: Implement conflict resolution
+      timestamp: new Date()
+    }
   }
 
   private async syncSale(sale: OfflineSale): Promise<void> {

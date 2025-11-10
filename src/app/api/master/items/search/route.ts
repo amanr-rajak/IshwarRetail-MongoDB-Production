@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-// Search items by barcode or SKU
+// Search items by barcode, name, or description
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -13,61 +13,44 @@ export async function GET(request: NextRequest) {
 
     console.log('Searching for:', query)
 
-    // Try exact SKU match first (since most items in your DB have SKU, not barcode)
+    // Try exact barcode match first
     let item = await prisma.item.findFirst({
       where: {
-        sku: query,
+        barcode: query,
         isActive: true
       },
       select: {
         id: true,
-        sku: true,
         name: true,
         barcode: true,
+        description: true,
         mrp: true,
         costPrice: true,
-        sellingPrice: true
+        sellingPrice: true,
+        brand: { select: { id: true, name: true } }
       }
     })
 
-    // If not found by SKU, try exact barcode match
-    if (!item) {
-      item = await prisma.item.findFirst({
-        where: {
-          barcode: query,
-          isActive: true
-        },
-        select: {
-          id: true,
-          sku: true,
-          name: true,
-          barcode: true,
-          mrp: true,
-          costPrice: true,
-          sellingPrice: true
-        }
-      })
-    }
-
-    // If still not found, try partial matching on all fields
+    // If not found by barcode, try partial matching on all fields
     if (!item) {
       item = await prisma.item.findFirst({
         where: {
           OR: [
-            { sku: { contains: query } },
             { barcode: { contains: query } },
-            { name: { contains: query } }
+            { name: { contains: query } },
+            { description: { contains: query } }
           ],
           isActive: true
         },
         select: {
           id: true,
-          sku: true,
           name: true,
           barcode: true,
+          description: true,
           mrp: true,
           costPrice: true,
-          sellingPrice: true
+          sellingPrice: true,
+          brand: { select: { id: true, name: true } }
         }
       })
     }

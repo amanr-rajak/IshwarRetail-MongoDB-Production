@@ -341,7 +341,7 @@ export default function StoresPage() {
                     <SelectValue placeholder="Select parent store (if any)" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No Parent</SelectItem>
+                    <SelectItem value="NO_PARENT">No Parent</SelectItem>
                     {parentStores
                       .filter(store => store.id !== editingStore?.id)
                       .map(store => (

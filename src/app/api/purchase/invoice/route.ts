@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const body = await request.json()
     
     const {
@@ -36,11 +43,12 @@ export async function POST(request: NextRequest) {
           vendorId,
           invoiceDate: new Date(invoiceDate),
           purchaseDate: new Date(purchaseDate),
-          subtotal,
-          discountTotal: totalDiscount,
-          taxTotal: totalTax,
-          total: grandTotal,
-          status: 'RECEIVED'
+          subtotal: Number(subtotal),
+          discountTotal: Number(totalDiscount),
+          taxTotal: Number(totalTax),
+          total: Number(grandTotal),
+          status: 'RECEIVED',
+          createdBy: session.user.id
         }
       })
 
@@ -52,20 +60,21 @@ export async function POST(request: NextRequest) {
             purchaseInvoiceId: invoice.id,
             itemId: item.itemId,
             storeId: item.storeId,
-            quantity: item.quantity,
-            rate: item.rate,
-            mrp: item.mrp,
-            discount1: item.discount1,
-            discount1Type: item.discount1Type,
-            discount2: item.discount2,
-            discount2Type: item.discount2Type,
-            discount3: item.discount3,
-            discount3Type: item.discount3Type,
-            discount4: item.discount4,
-            discount4Type: item.discount4Type,
-            taxPercent: item.taxPercent,
-            taxAmount: item.taxAmount,
-            total: item.total
+            brandId: item.brandId || null,
+            quantity: Number(item.quantity),
+            rate: Number(item.rate),
+            mrp: Number(item.mrp),
+            discount1: Number(item.discount1 || 0),
+            discount1Type: item.discount1Type || 'percent',
+            discount2: Number(item.discount2 || 0),
+            discount2Type: item.discount2Type || 'percent',
+            discount3: Number(item.discount3 || 0),
+            discount3Type: item.discount3Type || 'percent',
+            discount4: Number(item.discount4 || 0),
+            discount4Type: item.discount4Type || 'percent',
+            taxPercent: Number(item.taxPercent),
+            taxAmount: Number(item.taxAmount),
+            total: Number(item.total)
           }
         })
 
@@ -116,7 +125,7 @@ export async function POST(request: NextRequest) {
             unitCost: item.rate,
             referenceType: 'PURCHASE',
             referenceId: invoice.id,
-            reason: `Purchase Invoice: ${myInvoiceNo}`
+            reason: `Purchase Invoice: ${invoice.invoiceNo}`
           }
         })
       }
@@ -131,8 +140,9 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Purchase invoice creation error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Failed to create purchase invoice'
     return NextResponse.json(
-      { error: 'Failed to create purchase invoice' },
+      { error: errorMessage, details: error },
       { status: 500 }
     )
   }

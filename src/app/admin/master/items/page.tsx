@@ -33,7 +33,6 @@ import {
 
 interface Item {
   id: string
-  sku: string
   name: string
   description?: string
   barcode?: string
@@ -81,7 +80,6 @@ export default function ItemsPage() {
 
   // Form state
   const [formData, setFormData] = useState({
-    sku: '',
     name: '',
     description: '',
     barcode: '',
@@ -119,9 +117,8 @@ export default function ItemsPage() {
       setItems([
         {
           id: "1",
-          sku: "IPHONE15-128-BLK",
           name: "iPhone 15 128GB Black",
-          description: "Latest iPhone 15 with 128GB storage in Black color",
+          description: "Latest iPhone 15 with 128GB storage in Black color - HSN: 85171200",
           barcode: "1234567890123",
           mrp: 79900.00,
           sellingPrice: 75900.00,
@@ -137,9 +134,8 @@ export default function ItemsPage() {
         },
         {
           id: "2",
-          sku: "SAMSUNG-S24-256-WHT",
           name: "Samsung Galaxy S24 256GB White",
-          description: "Samsung Galaxy S24 with 256GB storage in White color",
+          description: "Samsung Galaxy S24 with 256GB storage in White color - HSN: 85171200",
           barcode: "1234567890124",
           mrp: 89900.00,
           sellingPrice: 84900.00,
@@ -245,7 +241,6 @@ export default function ItemsPage() {
 
   const resetForm = () => {
     setFormData({
-      sku: '',
       name: '',
       description: '',
       barcode: '',
@@ -266,7 +261,6 @@ export default function ItemsPage() {
   const handleEdit = (item: Item) => {
     setEditingItem(item)
     setFormData({
-      sku: item.sku,
       name: item.name,
       description: item.description || '',
       barcode: item.barcode || '',
@@ -315,7 +309,7 @@ export default function ItemsPage() {
 
   const filteredItems = items.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
                          (item.barcode && item.barcode.includes(searchTerm))
     
     const matchesCategory = filterCategory === 'all' || item.category?.id === filterCategory
@@ -365,17 +359,7 @@ export default function ItemsPage() {
               </DialogHeader>
               
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="sku">SKU *</Label>
-                    <Input
-                      id="sku"
-                      value={formData.sku}
-                      onChange={(e) => setFormData({...formData, sku: e.target.value})}
-                      placeholder="e.g., ITEM001"
-                      required
-                    />
-                  </div>
+                <div className="grid grid-cols-1 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="barcode">Barcode</Label>
                     <div className="relative">
@@ -606,7 +590,7 @@ export default function ItemsPage() {
               <div className="relative">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search items by name, SKU, or barcode..."
+                  placeholder="Search items by name, brand, or barcode..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-8"
@@ -683,17 +667,26 @@ export default function ItemsPage() {
                         <div>
                           <div className="font-medium">{item.name}</div>
                           <div className="text-sm text-muted-foreground">
-                            SKU: {item.sku}
                             {item.barcode && (
-                              <span className="ml-2 inline-flex items-center">
+                              <span className="inline-flex items-center">
                                 <Barcode className="h-3 w-3 mr-1" />
                                 {item.barcode}
+                              </span>
+                            )}
+                            {item.brand?.name && (
+                              <span className="ml-2 text-blue-600">
+                                Brand: {item.brand.name}
                               </span>
                             )}
                           </div>
                           {item.description && (
                             <div className="text-xs text-muted-foreground mt-1 max-w-xs truncate">
                               {item.description}
+                              {item.description.match(/\d{8}/) && (
+                                <span className="ml-2 font-mono text-green-600">
+                                  HSN: {item.description.match(/\d{8}/)?.[0]}
+                                </span>
+                              )}
                             </div>
                           )}
                         </div>

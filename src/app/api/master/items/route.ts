@@ -28,8 +28,8 @@ export async function GET(request: NextRequest) {
     if (search) {
       where.OR = [
         { name: { contains: search } },
-        { sku: { contains: search } },
-        { barcode: { contains: search } }
+        { barcode: { contains: search } },
+        { description: { contains: search } }
       ]
     }
 
@@ -72,22 +72,23 @@ export async function POST(request: NextRequest) {
     const data = await request.json()
 
     // Validate required fields
-    if (!data.sku || !data.name || data.mrp === undefined || data.sellingPrice === undefined || data.costPrice === undefined) {
+    if (!data.name || data.mrp === undefined || data.sellingPrice === undefined || data.costPrice === undefined) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    // Check if SKU already exists
-    const existingItem = await prisma.item.findUnique({
-      where: { sku: data.sku }
-    })
+    // Check if barcode already exists (if provided)
+    if (data.barcode) {
+      const existingItem = await prisma.item.findUnique({
+        where: { barcode: data.barcode }
+      })
 
-    if (existingItem) {
-      return NextResponse.json({ error: 'SKU already exists' }, { status: 400 })
+      if (existingItem) {
+        return NextResponse.json({ error: 'Barcode already exists' }, { status: 400 })
+      }
     }
 
     const item = await prisma.item.create({
       data: {
-        sku: data.sku,
         name: data.name,
         description: data.description,
         mrp: data.mrp,
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
         userId: session.user.id,
         action: 'CREATE',
         module: 'ITEMS',
-        description: `Created item: ${item.name} (${item.sku})`,
+        description: `Created item: ${item.name}${item.barcode ? ` (${item.barcode})` : ''}`,
         newData: item
       }
     })

@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
         OR: [
           { name: { contains: search, mode: 'insensitive' as const } },
           { description: { contains: search, mode: 'insensitive' as const } },
-          { sku: { contains: search, mode: 'insensitive' as const } }
+          { barcode: { contains: search, mode: 'insensitive' as const } }
         ]
       }),
       ...(categorySlug && {
@@ -125,8 +125,8 @@ export async function GET(request: NextRequest) {
           id: item.id,
           name: item.name,
           description: item.description,
-          sku: item.sku,
           barcode: item.barcode,
+          hsnCode: item.description?.match(/\d{8}/)?.[0] || null,
           price: Number(item.sellingPrice),
           originalPrice: Number(item.mrp),
           images: item.images || [],
